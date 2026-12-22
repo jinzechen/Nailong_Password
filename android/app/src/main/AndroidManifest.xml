@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.jinzechen.nailongpassword"
-    android:versionCode="7"
-    android:versionName="0.2.5">
+    android:versionCode="8"
+    android:versionName="0.2.6">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <!-- INTERNET 仅用于 MCP 本地服务开 127.0.0.1 socket（默认关、用户亲手开、token 鉴权、只给元数据）；密码只存手机本地，不外发 -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />

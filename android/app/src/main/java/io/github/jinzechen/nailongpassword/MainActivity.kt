@@ -139,6 +139,8 @@ class MainActivity : Activity() {
     }
     private fun btn(t: String, primary: Boolean = false, fn: () -> Unit) = Button(this).apply {
         text = t; textSize = 15f; isAllCaps = false; minHeight = dp(52)
+        maxLines = 1; setSingleLine(true); setPadding(dp(6), 0, dp(6), 0)
+        setAutoSizeTextTypeUniformWithConfiguration(12, 15, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         setTextColor(if (primary) Color.BLACK else gold)
         background = rounded(if (primary) gold else card); setOnClickListener { fn() }
     }
@@ -394,7 +396,7 @@ class MainActivity : Activity() {
             btn("＋ 新增", true) { showEdit(null) },
             btn("导入") { pickFile(41) },
             btn("生成器") { showGenerator(null) },
-            btn(if (mcp?.running == true || McpService.server?.running == true) "MCP · 开" else "MCP") { showMcp(true) }
+            btn(if (mcp?.running == true || McpService.server?.running == true) "MCP开" else "MCP") { showMcp(true) }
         )); gap(col)
         val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(listBox)
@@ -644,7 +646,7 @@ class MainActivity : Activity() {
         col.addView(label("安全检查")); gap(col, 8)
         col.addView(btn("检查弱密码 / 重复密码") { showAudit() }); gap(col, 20)
 
-        col.addView(body("奶龙密码 v0.2.5 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
+        col.addView(body("奶龙密码 v0.2.6 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
         col.addView(rowOf(btn("锁定保险库") { lockNow() }, btn("返回列表", true) { showList() }))
     }
 
