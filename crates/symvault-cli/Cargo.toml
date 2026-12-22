@@ -1,0 +1,90 @@
+[package]
+name = "symvault-cli"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "symvault"
+path = "src/main.rs"
+
+[features]
+# Scripted approval doubles for the gate tests (design §8.2 items 1–3). A
+# release build that enables this feature must fail to compile; the guard lives
+# in `symvault-platform` and in this crate's `main.rs`/`lib.rs`.
+approver-test-double = ["symvault-platform/approver-test-double"]
+# Integration-test seam for S19: the serving process and `mcp oauth approve`
+# share one synthetic `K_gate` (ADR 0049 row 21). Forwarded from
+# `symvault-core/test-gate-key`; a release build that enables it must fail to
+# compile, and a default release build does not contain the environment read at
+# all (review S19-C2).
+test-gate-key = ["symvault-core/test-gate-key"]
+
+[dependencies]
+base64 = "=0.23.1"
+clap.workspace = true
+crossterm = { version = "=0.29.0", default-features = false, features = ["events"] }
+hex = "=0.4.3"
+ratatui = { version = "=0.30.2", default-features = false, features = ["std", "crossterm_0_29", "layout-cache"] }
+flate2 = "=1.1.11"
+getifaddrs = "=0.6.2"
+getrandom = "=0.4.4"
+hmac = "=0.13.0"
+qrcode = { version = "=0.15.0", default-features = false }
+rcgen = "=0.14.12"
+tar = "=0.4.46"
+tempfile = "=3.27.0"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+rustls = { version = "=0.23.48", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
+sha2 = "=0.11.3"
+subtle = "=2.6.1"
+serde_yaml_ng = "=0.10.0"
+yaml-edit = { version = "0.3.5", default-features = false }
+rpassword = "=7.5.5"
+scrypt = "=0.12.0"
+symaira-core-version.workspace = true
+symvault-core.workspace = true
+symvault-gojson = { path = "../symvault-gojson", version = "=0.0.0" }
+symvault-hk = { path = "../symvault-hk", version = "=0.0.0" }
+terminal_size = "=0.4.4"
+time = { version = "=0.3.55", features = ["formatting", "local-offset", "parsing"] }
+symvault-platform = { path = "../symvault-platform", version = "=0.0.0" }
+symvault-crypto = { path = "../symvault-crypto", version = "=0.0.0" }
+symvault-mcp = { path = "../symvault-mcp", version = "=0.0.0" }
+symvault-store = { path = "../symvault-store", version = "=0.0.0" }
+symvault-sync = { path = "../symvault-sync", version = "=0.0.0" }
+url = "=2.5.9"
+zeroize = { version = "=1.9.2", features = ["alloc"] }
+x509-parser = "=0.18.1"
+
+# Console interrupt handling for targets without POSIX signals; unix builds use
+# the signal handlers in process_signals.rs.
+[target.'cfg(not(unix))'.dependencies]
+ctrlc = { version = "=3.5.4", features = ["termination"] }
+
+[dev-dependencies]
+# Fixture-only access to the HK3 cutover seal capability (HK4 I5).
+symvault-core = { workspace = true, features = ["cutover"] }
+# Fixtures mark their throw-away vaults as Rust-created (test-only helper).
+symvault-store = { path = "../symvault-store", version = "=0.0.0", features = ["test-support"] }
+# Issue #1689: the tests inject the in-memory legacy store and the migration
+# fault seam, which a release build does not compile. The feature is test-only
+# and a release build of this crate never enables it.
+symvault-hk = { path = "../symvault-hk", version = "=0.0.0", features = ["hk-test-hooks"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "=0.2.191"
+signal-hook = "=0.4.6"
+rustix = { version = "=1.1.6", features = ["event", "fs", "process", "termios"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+rustix = { version = "=1.1.6", features = ["pty"] }
+
+[lints]
+workspace = true

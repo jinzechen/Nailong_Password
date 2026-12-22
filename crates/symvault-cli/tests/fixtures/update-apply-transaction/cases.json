@@ -1,0 +1,50 @@
+{
+  "oracle": {
+    "go_version": "go1.26.6",
+    "source_files": [
+      "internal/update/apply.go",
+      "go.mod",
+      "go.sum"
+    ],
+    "source_digest": "25300a2c1d46a77e3b7c702ac6113535c74697a7f27f939f448867a9c5216cd9",
+    "corekit_pin": "v0.18.2",
+    "corekit_revision": "98aed77ceeaba5a5d2fc4668acac50a073e55d99",
+    "corekit_source_files": [
+      "updatecheck/updateapply/updateapply.go",
+      "updatecheck/extract/extract.go",
+      "updatecheck/cosign/cosign.go"
+    ],
+    "corekit_source_digest": "3580bee12d7e912129adbc2b9150bfd2458816828c25f047ec009b342848d832",
+    "captured": "2026-10-28",
+    "commit": "58d978bb53a1dc6257b3a0e3154f7bd29fdd3fd9",
+    "generator_files": [
+      "scripts/rust-port/refresh-update-fixtures.py"
+    ],
+    "generator_digest": "042a20f44f6b88120cc2b1ceee64700b16c39ff989e4f4f674714c5891bfdf54",
+    "generated_on": "darwin",
+    "source_pin_digest": "2069e2312a542bd951026b13547ec242c104cda5dd8526950b5646e26e0be3c6",
+    "corekit_sum": "h1:Nl05PxfSrYJ5njEbdmqFHSQRtKlK6aj8HsOJReC15dY="
+  },
+  "cases": [
+    {
+      "id": "rename-failure-restores-current",
+      "go_test": "TestAtomicSwapRollsBackOnFailedRename",
+      "expected": "old binary restored; backup removed"
+    },
+    {
+      "id": "validation-failure-restores-current",
+      "go_test": "TestApplyRollsBackWhenBinaryValidationFails",
+      "expected": "old binary restored after validation failure"
+    },
+    {
+      "id": "tar-path-traversal-refused",
+      "go_test": "TestExtractTarGz_PathTraversal",
+      "expected": "reject archive traversal"
+    },
+    {
+      "id": "cancelled-download-removes-staging",
+      "go_test": "TestCancelledDownloadClosesBeforeRemovingStagingFile",
+      "expected": "cancelled partial download leaves only the unchanged old binary"
+    }
+  ]
+}

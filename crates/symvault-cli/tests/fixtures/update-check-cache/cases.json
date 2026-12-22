@@ -1,0 +1,88 @@
+{
+  "oracle": {
+    "commit": "58d978bb53a1dc6257b3a0e3154f7bd29fdd3fd9",
+    "binary": "target/port/symvault-go (main.version set by ldflags)",
+    "captured": "2026-10-28",
+    "generated_on": "darwin",
+    "source_files": [
+      "main.go",
+      "cmd/admin/update.go",
+      "internal/update/checker.go",
+      "internal/config/schema.go",
+      "go.mod",
+      "go.sum"
+    ],
+    "source_digest": "6ae66463cbb1d03a650e54fde5fc41c6683dd57384fa298dd21ddb041d85bd68",
+    "corekit_pin": "github.com/danieljustus/symaira-corekit v0.18.2",
+    "env": "throwaway HOME and XDG_CACHE_HOME, Go main.version set per case, cache timestamp 2099-01-01T00:00:00Z",
+    "go_version": "go1.26.6",
+    "generator_files": [
+      "scripts/rust-port/refresh-update-fixtures.py"
+    ],
+    "generator_digest": "042a20f44f6b88120cc2b1ceee64700b16c39ff989e4f4f674714c5891bfdf54",
+    "source_pin_digest": "5adb91a42527b85a27306fe8c7aff28c1e3ffa9811810b82a684026d6505d56f",
+    "corekit_sum": "h1:Nl05PxfSrYJ5njEbdmqFHSQRtKlK6aj8HsOJReC15dY="
+  },
+  "cases": [
+    {
+      "id": "stable-cache-update-json",
+      "version": "1.0.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": true,
+      "quiet": false,
+      "exit": 10,
+      "stdout": "{\n  \"current_version\": \"1.0.0\",\n  \"latest_version\": \"1.5.0\",\n  \"release_url\": \"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\n  \"checkable\": true,\n  \"update_available\": true\n}\n",
+      "stderr": "Error: update available\n"
+    },
+    {
+      "id": "stable-cache-update-text",
+      "version": "1.0.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": false,
+      "quiet": false,
+      "exit": 10,
+      "stdout": "",
+      "stderr": "Update available: 1.0.0 -> 1.5.0\nDownload: https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\nError: update available\n"
+    },
+    {
+      "id": "stable-cache-update-quiet",
+      "version": "1.0.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": false,
+      "quiet": true,
+      "exit": 10,
+      "stdout": "",
+      "stderr": "Error: update available\n"
+    },
+    {
+      "id": "stable-cache-current-json",
+      "version": "1.5.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": true,
+      "quiet": false,
+      "exit": 0,
+      "stdout": "{\n  \"current_version\": \"1.5.0\",\n  \"latest_version\": \"1.5.0\",\n  \"checkable\": true,\n  \"update_available\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "id": "stable-cache-current-text",
+      "version": "1.5.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": false,
+      "quiet": false,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Symaira Vault is up to date (1.5.0).\n"
+    },
+    {
+      "id": "stable-cache-legacy-line",
+      "version": "0.4.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v4.0.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v4.0.0\",\"Assets\":[]}}",
+      "json": true,
+      "quiet": false,
+      "exit": 0,
+      "stdout": "{\n  \"current_version\": \"0.4.0\",\n  \"latest_version\": \"0.4.0\",\n  \"checkable\": true,\n  \"update_available\": false\n}\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "oracle": {
+    "commit": "29c5e5ef",
+    "commit_sha": "29c5e5ef00f345fe95bf50f066e9d9f190b37d48",
+    "release": "unreleased",
+    "source_files": [
+      "internal/policy/ratelimit.go",
+      "internal/policy/ratelimit_transition.go",
+      "internal/quotas/counter.go",
+      "internal/quotas/lock_unix.go",
+      "internal/quotas/lock_windows.go",
+      "internal/session/keyring.go",
+      "internal/session/memory_keyring.go",
+      "internal/session/session.go"
+    ],
+    "source_digest": "596fc57b673e8a67afff72cdb69468db11ec041974232efb777f9624613cb6d0",
+    "generator_digest": "7c4b8d0b0614671fdc1c730e9ff7332b6f104902baba015ebbcfe01c2360708c"
+  },
+  "cases": [
+    {
+      "name": "persistent_counter",
+      "operations": [
+        "new",
+        "increment",
+        "check",
+        "reset",
+        "close"
+      ],
+      "counts": {
+        "read_entry": 2,
+        "write_entry": 1
+      },
+      "after_reset": {
+        "after_reset": 1
+      },
+      "raw_after_write": "{\"counters\":{\"read_entry\":2,\"write_entry\":1}}",
+      "raw_after_reset": "{\"counters\":{}}",
+      "dir_mode": 448,
+      "file_mode": 384,
+      "closed_check": [
+        0,
+        0
+      ]
+    }
+  ],
+  "wrapper_cases": [
+    {
+      "name": "public_registry",
+      "unknown_before": true,
+      "has_after_set": true,
+      "first_allow": true,
+      "second_allow": false,
+      "other_agent_allow": true,
+      "has_after_cleanup": false
+    }
+  ]
+}

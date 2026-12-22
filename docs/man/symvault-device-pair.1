@@ -1,0 +1,71 @@
+.nh
+.TH "SYMVAULT" "1" "Sep 2026" "Symaira Vault" "Symaira Vault Manual"
+
+.SH NAME
+symvault-device-pair - Generate a pairing token for a new device
+
+
+.SH SYNOPSIS
+\fBsymvault device pair [flags]\fP
+
+
+.SH DESCRIPTION
+Generate a pairing token that another device can use to join this vault.
+
+.PP
+With a usable Git origin, this publishes a verified encrypted invitation in a
+dedicated Git ref, not on the vault branch. A local invitation file is available
+as a manual alternative. Share the token only with the intended joining device.
+
+.PP
+IMPORTANT: After the joining device submits its public key (via 'symvault device join'),
+you must run 'symvault device accept <token>' to re-encrypt all entries
+for the new device.
+
+
+.SH OPTIONS
+\fB-h\fP, \fB--help\fP[=false]
+	help for pair
+
+
+.SH OPTIONS INHERITED FROM PARENT COMMANDS
+\fB--color\fP="auto"
+	When to emit ANSI color: auto, always, never
+
+.PP
+\fB--json\fP[=false]
+	Output format shorthand for --output json; overrides --output when both are specified
+
+.PP
+\fB--no-pipe-warning\fP[=false]
+	suppress 'reading from non-TTY' warning when piping secrets
+
+.PP
+\fB--output\fP="text"
+	Output format (text, json, yaml)
+
+.PP
+\fB--profile\fP=""
+	use a named vault profile
+
+.PP
+\fB--quiet\fP[=false]
+	suppress non-error output
+
+.PP
+\fB--theme\fP=""
+	Color preset: default, highcontrast, colorblind (or SYMVAULT_THEME)
+
+.PP
+\fB--vault\fP="~/.symvault"
+	path to the password vault
+
+
+.SH EXAMPLE
+.EX
+  symvault device pair
+.EE
+
+
+.SH SEE ALSO
+\fBsymvault-device(1)\fP

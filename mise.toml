@@ -1,0 +1,4 @@
+[tools]
+rust = "1.100.1"
+syft = "latest"
+cosign = "2.4.1"

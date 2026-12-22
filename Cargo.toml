@@ -1,0 +1,82 @@
+[workspace]
+members = ["crates/symvault-cli", "crates/symvault-core", "crates/symvault-crypto", "crates/symvault-ffi", "crates/symvault-gojson", "crates/symvault-hk", "crates/symvault-mcp", "crates/symvault-platform", "crates/symvault-store", "crates/symvault-sync"]
+# .worktrees holds nested Git worktrees of this repository; each is its own
+# workspace and must not be claimed by the canonical checkout (#1497).
+exclude = ["third_party/argon2", ".worktrees"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.98"
+license = "Apache-2.0"
+repository = "https://github.com/danieljustus/symaira-vault"
+
+[workspace.lints.clippy]
+# Raw-value functions are intentionally available to non-shipping fixture
+# targets. Product crate roots promote this lint to deny outside cfg(test).
+disallowed_methods = "allow"
+# Every unsafe block states its invariant in a `// SAFETY:` comment; crates
+# without any unsafe code forbid it at their crate root.
+undocumented_unsafe_blocks = "warn"
+
+[workspace.dependencies]
+clap = { version = "=4.6.10", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+reqwest = { version = "=0.13.5", default-features = false, features = ["blocking", "rustls"] }
+symaira-core-version = { version = "=0.0.0", git = "https://github.com/danieljustus/symaira-corekit", tag = "v0.31.2", package = "symaira-core-version" }
+symvault-core = { path = "crates/symvault-core", version = "=0.0.0" }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+strip = true
+
+# Release-grade staticlib for the Swift framework (FFI-001). Unlike `release` it
+# keeps `panic = "unwind"` so the C ABI's `catch_unwind` can contain a bug
+# instead of aborting the host app.
+[profile.ffi]
+inherits = "release"
+panic = "unwind"
+
+# The Swift replay in `make ffi-differential` (frozen Go fixtures, BackupScopeTests):
+# release codegen plus debug assertions, so the staticlib carries the same fixture
+# seams as the Rust replay (`fixture_backed_gate`, `BootstrapBackend::Fixture`).
+# Since ADR 0060 round 5 a release-grade `ffi` staticlib bootstraps the hardened
+# keychain in `symvault_init_vault`; an unsigned `swift test` host has no DP group
+# and is refused with `keychain_hardening_unavailable` (docs/access-approval.md
+# row 22). That refusal is asserted against the `ffi` profile by ReleaseHostTests.
+# Never used for a shipped artifact.
+[profile.ffi-replay]
+inherits = "ffi"
+debug-assertions = true
+
+# Keep real KDF parameters in integration tests without debug-mode crypto cost.
+[profile.test.package.scrypt]
+opt-level = 3
+
+[profile.test.package.salsa20]
+opt-level = 3
+
+[profile.test.package.argon2]
+opt-level = 3
+
+[profile.test.package.blake2]
+opt-level = 3
+
+# libyaml's simple-key scan and rowan's node offsets are O(depth) per step
+# (libyaml as in Go's yaml.v3); the 10000-level config cases take minutes per
+# run unoptimized.
+[profile.test.package.unsafe-libyaml]
+opt-level = 3
+
+[profile.test.package.rowan]
+opt-level = 3
+
+[profile.test.package.yaml-edit]
+opt-level = 3
+
+# Preserve encoded Go legacy memory while retaining upstream block filling.
+[patch.crates-io]
+argon2 = { path = "third_party/argon2" }

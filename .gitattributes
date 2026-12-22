@@ -1,0 +1,83 @@
+AGENTS.md export-ignore
+CLAUDE.md export-ignore
+.opencode/ export-ignore
+
+# Keep LF line endings for templates and golden files to avoid
+# cross-platform test failures (Windows CRLF conversion).
+*.tmpl text eol=lf
+*.golden text eol=lf
+# The detached Go oracle programs are carried as .txt; their bytes feed a
+# provenance digest, so a CRLF checkout would make that digest disagree.
+*.go.txt text eol=lf
+*.rs text eol=lf
+Cargo.toml text eol=lf
+Cargo.lock text eol=lf
+rust-toolchain.toml text eol=lf
+deny.toml text eol=lf
+testdata/port/** text eol=lf
+# The agent-skill contract fixtures are byte-compared through `include_str!`
+# against the bytes the renderer produces, so a Windows CRLF checkout would
+# make every comparison fail there.
+crates/symvault-cli/tests/fixtures/** text eol=lf
+# These embedded Cobra help pages are byte-for-byte golden output and are also
+# parsed by the CLI, so keep their checkout bytes stable on Windows.
+crates/symvault-cli/src/help-*.txt text eol=lf
+
+# Store observation provenance hashes the committed normalization contract.
+docs/rust-port/store-normalization.md text eol=lf
+# Keep the embedded native Git test helper identical across checkouts.
+crates/symvault-sync/tests/fixtures/** text eol=lf
+
+scripts/rust-port/intake_watch_contract.py text eol=lf
+scripts/rust-port/cli_artifacts_contract.py text eol=lf
+.github/workflows/rust-cli-artifacts.yml text eol=lf
+scripts/rust-port/serve_contract.py text eol=lf
+.github/workflows/rust-serve-cli.yml text eol=lf
+# Retained upstream source feeds byte hashes.
+third_party/argon2/** text eol=lf
+third_party/cobra-completion/** text eol=lf
+scripts/rust-port/connect_contract.py text eol=lf
+scripts/rust-port/connect_contract_probe.go.txt text eol=lf
+.github/workflows/rust-broker-connect.yml text eol=lf
+scripts/rust-port/egress_contract.py text eol=lf
+scripts/rust-port/egress_contract_probe.go.txt text eol=lf
+.github/workflows/rust-broker-egress.yml text eol=lf
+scripts/rust-port/http_process_contract.py text eol=lf
+scripts/rust-port/test_http_process_contract.py text eol=lf
+testdata/http-default-deadline/** text eol=lf
+.github/workflows/rust-mcp-http-process.yml text eol=lf
+scripts/rust-port/http_tls_identity.go.txt text eol=lf
+
+/scripts/rust-port/api_transport_contract.py text eol=lf
+/scripts/rust-port/test_api_transport_contract.py text eol=lf
+/testdata/api-darwin-trust/** text eol=lf
+/.github/workflows/rust-api-transport.yml text eol=lf
+scripts/rust-port/http_oauth_contract.py text eol=lf
+scripts/rust-port/http_head_contract.py text eol=lf
+scripts/rust-port/http_origin_contract.py text eol=lf
+scripts/rust-port/http_framing_contract.py text eol=lf
+scripts/rust-port/http_slow_peer_contract.py text eol=lf
+.github/workflows/rust-http-oauth.yml text eol=lf
+scripts/rust-port/http_tls_contract.py text eol=lf
+.github/workflows/rust-http-tls.yml text eol=lf
+scripts/rust-port/http_timeout_contract.py text eol=lf
+.github/workflows/rust-http-timeouts.yml text eol=lf
+scripts/rust-port/http_write_contract.py text eol=lf
+scripts/rust-port/test_http_write_contract.py text eol=lf
+.github/workflows/rust-http-write.yml text eol=lf
+.github/workflows/rust-http-head.yml text eol=lf
+.github/workflows/rust-http-origin.yml text eol=lf
+.github/workflows/rust-http-framing.yml text eol=lf
+.github/workflows/rust-http-read-deadlines.yml text eol=lf
+
+# Independently anchored MCP evidence and its input manifest are exact bytes.
+scripts/rust-port/fixtures/mcp-anomaly/** text eol=lf
+# Vendored upstream bash-completion files are sha-pinned: never normalize their bytes.
+scripts/rust-port/fixtures/bash-completion/* -text
+scripts/rust-port/mcp_oracle.py text eol=lf
+scripts/rust-port/mcp_fixture_contract.py text eol=lf
+scripts/rust-port/mcp_process_contract.py text eol=lf
+scripts/rust-port/test_mcp_oracle.py text eol=lf
+crates/symvault-mcp/tests/fixtures/tls-* text eol=lf
+# The built-in API templates are hashed by crates/symvault-mcp/tests/apitemplate_assets_sync.rs.
+crates/symvault-mcp/assets/** text eol=lf

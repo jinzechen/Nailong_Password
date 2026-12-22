@@ -1,0 +1,1246 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "%@ copied.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kopiert."
+          }
+        }
+      }
+    },
+    "A device identity operation is already in progress.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Vorgang mit der Geräteidentität läuft bereits."
+          }
+        }
+      }
+    },
+    "Add this device’s public key as a recipient on your Mac to share entries.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge den öffentlichen Schlüssel dieses Geräts auf deinem Mac als Empfänger hinzu, um Einträge zu teilen."
+          }
+        }
+      }
+    },
+    "An approval is already in progress.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Freigabe läuft bereits."
+          }
+        }
+      }
+    },
+    "Approval": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe"
+          }
+        }
+      }
+    },
+    "Approval is unavailable on this device right now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigaben sind auf diesem Gerät gerade nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Approval timed out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitüberschreitung bei der Freigabe."
+          }
+        }
+      }
+    },
+    "Approval was denied or cancelled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Freigabe wurde abgelehnt oder abgebrochen."
+          }
+        }
+      }
+    },
+    "Approvals": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigaben"
+          }
+        }
+      }
+    },
+    "Approve": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigeben"
+          }
+        }
+      }
+    },
+    "Approve %@ to read %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ das Lesen von %@ erlauben"
+          }
+        }
+      }
+    },
+    "Approve %@ to write %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ das Schreiben von %@ erlauben"
+          }
+        }
+      }
+    },
+    "Approved with Face ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Face ID freigegeben"
+          }
+        }
+      }
+    },
+    "Approved with device passcode (weaker)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Gerätecode freigegeben (schwächer)"
+          }
+        }
+      }
+    },
+    "Camera scanning is not available on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannen mit der Kamera ist auf diesem Gerät nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Checking device identity…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräteidentität wird geprüft …"
+          }
+        }
+      }
+    },
+    "Copy %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kopieren"
+          }
+        }
+      }
+    },
+    "Could not read the pairing code. Copy the exact text shown by 'symvault device approval-pair'.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Kopplungscode ließ sich nicht lesen. Kopiere genau den Text, den 'symvault device approval-pair' anzeigt."
+          }
+        }
+      }
+    },
+    "Deny": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ablehnen"
+          }
+        }
+      }
+    },
+    "Device Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerätename"
+          }
+        }
+      }
+    },
+    "Device identity": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräteidentität"
+          }
+        }
+      }
+    },
+    "Device passcode (weaker)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerätecode (schwächer)"
+          }
+        }
+      }
+    },
+    "Device passcode protection is weaker than Face ID-only protection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schutz per Gerätecode ist schwächer als der Schutz nur mit Face ID."
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        }
+      }
+    },
+    "Entries Not Loaded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge nicht geladen"
+          }
+        }
+      }
+    },
+    "Entries shared with this iPhone appear here. Add this device as a recipient on your Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier erscheinen Einträge, die mit diesem iPhone geteilt sind. Füge dieses Gerät auf deinem Mac als Empfänger hinzu."
+          }
+        }
+      }
+    },
+    "Entry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintrag"
+          }
+        }
+      }
+    },
+    "Face ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID"
+          }
+        }
+      }
+    },
+    "Fields": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felder"
+          }
+        }
+      }
+    },
+    "Fields: %d": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felder: %d"
+          }
+        }
+      }
+    },
+    "Hidden value": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verborgener Wert"
+          }
+        }
+      }
+    },
+    "Hide %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verbergen"
+          }
+        }
+      }
+    },
+    "If your Mac's address changed or the connection keeps failing, pair again with a new code from your Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat sich die Adresse deines Mac geändert oder schlägt die Verbindung weiter fehl, kopple neu mit einem frischen Code von deinem Mac."
+          }
+        }
+      }
+    },
+    "Loading entries…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge werden geladen …"
+          }
+        }
+      }
+    },
+    "No Entries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Einträge"
+          }
+        }
+      }
+    },
+    "No Matching Entries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine passenden Einträge"
+          }
+        }
+      }
+    },
+    "No Pending Requests": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine offenen Anfragen"
+          }
+        }
+      }
+    },
+    "No empty identity slot is available. Existing identities were kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist kein freier Identitätsplatz verfügbar. Die vorhandenen Identitäten wurden behalten."
+          }
+        }
+      }
+    },
+    "Not Paired": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gekoppelt"
+          }
+        }
+      }
+    },
+    "Or Enter Manually": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder manuell eingeben"
+          }
+        }
+      }
+    },
+    "Pair Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu koppeln"
+          }
+        }
+      }
+    },
+    "Pair Approval Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabegerät koppeln"
+          }
+        }
+      }
+    },
+    "Pair Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät koppeln"
+          }
+        }
+      }
+    },
+    "Pair this iPhone as an approval device to approve or deny agent credential requests.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopple dieses iPhone als Freigabegerät, um Zugriffsanfragen von Agenten freizugeben oder abzulehnen."
+          }
+        }
+      }
+    },
+    "Paired Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekoppelter Mac"
+          }
+        }
+      }
+    },
+    "Pairing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplung"
+          }
+        }
+      }
+    },
+    "Pairing code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplungscode"
+          }
+        }
+      }
+    },
+    "Pairing…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gekoppelt …"
+          }
+        }
+      }
+    },
+    "Paste the text shown below the QR code on your Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge den Text ein, der auf deinem Mac unter dem QR-Code steht."
+          }
+        }
+      }
+    },
+    "Re-pair this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät neu koppeln"
+          }
+        }
+      }
+    },
+    "Re-pairing creates a new device identity. Add its public key as a recipient on your Mac to share entries again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu koppeln erzeugt eine neue Geräteidentität. Füge ihren öffentlichen Schlüssel auf deinem Mac als Empfänger hinzu, um wieder Einträge zu teilen."
+          }
+        }
+      }
+    },
+    "Read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen"
+          }
+        }
+      }
+    },
+    "Remove Pairing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplung entfernen"
+          }
+        }
+      }
+    },
+    "Request failed with status %d.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfrage fehlgeschlagen mit Status %d."
+          }
+        }
+      }
+    },
+    "Requests from your agents appear here while they wait for you.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen deiner Agenten erscheinen hier, solange sie auf dich warten."
+          }
+        }
+      }
+    },
+    "Required": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erforderlich"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen"
+          }
+        }
+      }
+    },
+    "Reset this device’s vault identity": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault-Identität dieses Geräts zurücksetzen"
+          }
+        }
+      }
+    },
+    "Reset this device’s vault identity?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault-Identität dieses Geräts zurücksetzen?"
+          }
+        }
+      }
+    },
+    "Scan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannen"
+          }
+        }
+      }
+    },
+    "Scan QR Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code scannen"
+          }
+        }
+      }
+    },
+    "Search entries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge durchsuchen"
+          }
+        }
+      }
+    },
+    "Set a device passcode and enrol Face ID to use this mode, or choose device passcode protection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege einen Gerätecode fest und richte Face ID ein, um diesen Modus zu nutzen, oder wähle den Schutz per Gerätecode."
+          }
+        }
+      }
+    },
+    "Set a device passcode before enrolling this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege einen Gerätecode fest, bevor du dieses Gerät einrichtest."
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "Show %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ anzeigen"
+          }
+        }
+      }
+    },
+    "Some entries could not be opened. Check that they are shared with this iPhone, then refresh.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Einträge ließen sich nicht öffnen. Prüfe, ob sie mit diesem iPhone geteilt sind, und aktualisiere dann."
+          }
+        }
+      }
+    },
+    "Switch to device passcode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Gerätecode wechseln"
+          }
+        }
+      }
+    },
+    "Switch to device passcode?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Gerätecode wechseln?"
+          }
+        }
+      }
+    },
+    "Symaira Vault": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symaira Vault"
+          }
+        }
+      }
+    },
+    "The active identity slot could not be recorded. The previous identity was kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der aktive Identitätsplatz konnte nicht gespeichert werden. Die bisherige Identität wurde behalten."
+          }
+        }
+      }
+    },
+    "The device identity could not be accessed (%d).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf die Geräteidentität konnte nicht zugegriffen werden (%d)."
+          }
+        }
+      }
+    },
+    "The device identity is unavailable. Unlock this iPhone and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Geräteidentität ist nicht verfügbar. Entsperre dieses iPhone und versuche es erneut."
+          }
+        }
+      }
+    },
+    "The device identity read timed out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitüberschreitung beim Lesen der Geräteidentität."
+          }
+        }
+      }
+    },
+    "The device identity read was cancelled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Lesen der Geräteidentität wurde abgebrochen."
+          }
+        }
+      }
+    },
+    "The device identity stays on this iPhone. Only its public key is shared with your Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Geräteidentität bleibt auf diesem iPhone. Nur ihr öffentlicher Schlüssel wird mit deinem Mac geteilt."
+          }
+        }
+      }
+    },
+    "The legacy and active identities do not match. Both were kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die alte und die aktive Identität stimmen nicht überein. Beide wurden behalten."
+          }
+        }
+      }
+    },
+    "The replacement identity could not be verified. The previous identity was kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neue Identität konnte nicht überprüft werden. Die bisherige Identität wurde behalten."
+          }
+        }
+      }
+    },
+    "The server returned an unexpected response.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server hat unerwartet geantwortet."
+          }
+        }
+      }
+    },
+    "The vault core returned an invalid response.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Vault-Kern hat eine ungültige Antwort geliefert."
+          }
+        }
+      }
+    },
+    "The vault could not release this value.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Vault konnte diesen Wert nicht freigeben."
+          }
+        }
+      }
+    },
+    "This Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät"
+          }
+        }
+      }
+    },
+    "This device identity cannot be read. Try again or re-pair this device. The old item has not been deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Geräteidentität kann nicht gelesen werden. Versuche es erneut oder kopple dieses Gerät neu. Das alte Element wurde nicht gelöscht."
+          }
+        }
+      }
+    },
+    "This entry changed. Refresh it before trying again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Eintrag hat sich geändert. Aktualisiere ihn, bevor du es erneut versuchst."
+          }
+        }
+      }
+    },
+    "This entry is no longer available.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Eintrag ist nicht mehr verfügbar."
+          }
+        }
+      }
+    },
+    "This field cannot be shown or copied.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Feld kann nicht angezeigt oder kopiert werden."
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Try part of the path instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versuche es mit einem Teil des Pfads."
+          }
+        }
+      }
+    },
+    "Type RESET to delete this device’s identity. Your vault on the server is unchanged. You must re-pair this device to use it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib RESET ein, um die Identität dieses Geräts zu löschen. Dein Vault auf dem Server bleibt unverändert. Danach musst du dieses Gerät neu koppeln, um es wieder zu nutzen."
+          }
+        }
+      }
+    },
+    "Unlock Vault": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault entsperren"
+          }
+        }
+      }
+    },
+    "Unlocking…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird entsperrt …"
+          }
+        }
+      }
+    },
+    "Use Face ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID verwenden"
+          }
+        }
+      }
+    },
+    "Use device passcode instead": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stattdessen Gerätecode verwenden"
+          }
+        }
+      }
+    },
+    "Value gate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wertfreigabe"
+          }
+        }
+      }
+    },
+    "Vault": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault"
+          }
+        }
+      }
+    },
+    "Vault Still Locked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault noch gesperrt"
+          }
+        }
+      }
+    },
+    "Vault recipient": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault-Empfänger"
+          }
+        }
+      }
+    },
+    "Verifying device identity…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräteidentität wird überprüft …"
+          }
+        }
+      }
+    },
+    "Waiting for approval…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf Freigabe …"
+          }
+        }
+      }
+    },
+    "Write": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben"
+          }
+        }
+      }
+    },
+    "Your vault, read-only on this iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Vault, nur lesend auf diesem iPhone"
+          }
+        }
+      }
+    },
+    "iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
+          }
+        }
+      }
+    },
+    "off (ignored on this device)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aus (auf diesem Gerät ignoriert)"
+          }
+        }
+      }
+    },
+    "Nearby Macs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macs in der Nähe"
+          }
+        }
+      }
+    },
+    "No Mac found yet. On your Mac choose Vault > Pair iPhone and keep that window open.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Mac gefunden. Wähle auf deinem Mac „Vault“ > „iPhone koppeln“ und lass das Fenster offen."
+          }
+        }
+      }
+    },
+    "Picking a Mac only fills in its address. The one-time code still comes from your Mac; the app never trusts a discovered address for the certificate.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Auswahl eines Macs füllt nur seine Adresse aus. Der Einmalcode kommt weiterhin von deinem Mac; die App vertraut einer gefundenen Adresse nie für das Zertifikat."
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "Local network discovery is unavailable. Scan the QR code or enter the text instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Erkennung im lokalen Netzwerk ist nicht verfügbar. Scanne den QR-Code oder gib den Text ein."
+          }
+        }
+      }
+    },
+    "Can't Reach Your Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac nicht erreichbar"
+          }
+        }
+      }
+    },
+    "No answer from %@. Make sure your Mac is on and 'symvault serve' is running, then try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Antwort von %@. Stelle sicher, dass dein Mac läuft und 'symvault serve' aktiv ist, und versuche es dann erneut."
+          }
+        }
+      }
+    },
+    "your Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deinem Mac"
+          }
+        }
+      }
+    },
+    "Approval needed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe erforderlich"
+          }
+        }
+      }
+    },
+    "An agent request is waiting. Open Symaira Vault to review it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Agent-Anfrage wartet. Öffne Symaira Vault, um sie zu prüfen."
+          }
+        }
+      }
+    },
+    "Approvals needed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigaben erforderlich"
+          }
+        }
+      }
+    },
+    "%d agent requests are waiting. Open Symaira Vault to review them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Agent-Anfragen warten. Öffne Symaira Vault, um sie zu prüfen."
+          }
+        }
+      }
+    },
+    "Pair from Your Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinem Mac koppeln"
+          }
+        }
+      }
+    },
+    "Run this in Terminal on your Mac. It starts the vault server if none is running and prints the code to scan below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führe dies im Terminal auf deinem Mac aus. Es startet den Vault-Server, falls keiner läuft, und gibt den Code zum Scannen aus."
+          }
+        }
+      }
+    },
+    "Point the camera at the QR code the command prints. iPhone and Mac must be on the same network.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richte die Kamera auf den QR-Code, den der Befehl ausgibt. iPhone und Mac müssen im selben Netzwerk sein."
+          }
+        }
+      }
+    },
+    "Mac pairing command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplungsbefehl für den Mac"
+          }
+        }
+      }
+    },
+    "Copy Command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehl kopieren"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiert"
+          }
+        }
+      }
+    },
+    "Using a Tailscale or other overlay address? Append %@ to the command.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du nutzt eine Tailscale- oder andere Overlay-Adresse? Hänge %@ an den Befehl an."
+          }
+        }
+      }
+    },
+    "Or in the Symaira Vault app on your Mac: Vault > Pair iPhone (⇧⌘P).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder in der Symaira-Vault-App auf deinem Mac: Vault > Pair iPhone (⇧⌘P)."
+          }
+        }
+      }
+    }
+  }
+}

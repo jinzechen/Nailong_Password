@@ -1,0 +1,725 @@
+{
+  "schema_version": 1,
+  "oracle": {
+    "commit": "d1cd0f97",
+    "commit_sha": "d1cd0f97ac550bc3020bc86b0514989f8d28d95c",
+    "source_files": [
+      "internal/approval/enroll.go",
+      "internal/approval/http.go",
+      "internal/approval/local.go",
+      "internal/approval/queue.go",
+      "internal/audit/audit.go",
+      "internal/audit/export.go",
+      "internal/config/config.go",
+      "internal/config/config_load.go",
+      "internal/config/config_merge.go",
+      "internal/config/config_save.go",
+      "internal/config/config_validate.go",
+      "internal/config/dottedpath.go",
+      "internal/config/migrate.go",
+      "internal/config/migrate_copy_unix.go",
+      "internal/config/migrate_copy_windows.go",
+      "internal/config/migrate_source_unix.go",
+      "internal/config/migrate_source_windows.go",
+      "internal/config/paths.go",
+      "internal/config/presets.go",
+      "internal/config/schema.go",
+      "internal/config/warn.go",
+      "internal/crypto/age.go",
+      "internal/crypto/argon2_resources.go",
+      "internal/crypto/argon2id.go",
+      "internal/crypto/diceware.go",
+      "internal/crypto/hmac.go",
+      "internal/crypto/interop.go",
+      "internal/crypto/keygen.go",
+      "internal/crypto/keystore.go",
+      "internal/crypto/password.go",
+      "internal/crypto/secstring_other.go",
+      "internal/crypto/secstring_unix.go",
+      "internal/crypto/symmetric.go",
+      "internal/crypto/totp.go",
+      "internal/fsutil/createsensitiveoutput.go",
+      "internal/fsutil/doc.go",
+      "internal/fsutil/reexport.go",
+      "internal/fsutil/safepath/doc.go",
+      "internal/fsutil/safepath/manager_unix.go",
+      "internal/fsutil/safepath/manager_windows.go",
+      "internal/fsutil/safepath/safepath.go",
+      "internal/fsutil/safewrite_windows.go",
+      "internal/mcp/apitemplates/auth.go",
+      "internal/mcp/apitemplates/template.go",
+      "internal/mcp/auth/auth.go",
+      "internal/mcp/auth/token.go",
+      "internal/mcp/auth/token_ratelimit.go",
+      "internal/mcp/errors/codes.go",
+      "internal/mcp/install/agent.go",
+      "internal/mcp/install/config.go",
+      "internal/mcp/install/detect.go",
+      "internal/mcp/install/installer.go",
+      "internal/mcp/masking/doc.go",
+      "internal/mcp/masking/sanitizer.go",
+      "internal/mcp/masking/validator.go",
+      "internal/mcp/mcptypes.go",
+      "internal/mcp/server/approval.go",
+      "internal/mcp/server/approval_helper.go",
+      "internal/mcp/server/command_policy.go",
+      "internal/mcp/server/grant_keys.go",
+      "internal/mcp/server/grant_keys_fallback.go",
+      "internal/mcp/server/hooks.go",
+      "internal/mcp/server/hooks_builtin.go",
+      "internal/mcp/server/http_helpers.go",
+      "internal/mcp/server/leanmode.go",
+      "internal/mcp/server/prompt_registry.go",
+      "internal/mcp/server/protocol.go",
+      "internal/mcp/server/render.go",
+      "internal/mcp/server/secure_input.go",
+      "internal/mcp/server/server.go",
+      "internal/mcp/server/server_approval.go",
+      "internal/mcp/server/server_authorize.go",
+      "internal/mcp/server/server_dispatch.go",
+      "internal/mcp/server/setup.go",
+      "internal/mcp/server/sharing_store.go",
+      "internal/mcp/server/tool_registry.go",
+      "internal/mcp/server/tools_audit_self.go",
+      "internal/mcp/server/tools_auth.go",
+      "internal/mcp/server/tools_autotype.go",
+      "internal/mcp/server/tools_clipboard.go",
+      "internal/mcp/server/tools_delete.go",
+      "internal/mcp/server/tools_execute_api_request.go",
+      "internal/mcp/server/tools_execute_with_secret.go",
+      "internal/mcp/server/tools_find.go",
+      "internal/mcp/server/tools_generate.go",
+      "internal/mcp/server/tools_get.go",
+      "internal/mcp/server/tools_health.go",
+      "internal/mcp/server/tools_list.go",
+      "internal/mcp/server/tools_perplexity.go",
+      "internal/mcp/server/tools_prepare_payment.go",
+      "internal/mcp/server/tools_request_credential.go",
+      "internal/mcp/server/tools_run.go",
+      "internal/mcp/server/tools_sanitize.go",
+      "internal/mcp/server/tools_search.go",
+      "internal/mcp/server/tools_search_openai.go",
+      "internal/mcp/server/tools_secure_input.go",
+      "internal/mcp/server/tools_set.go",
+      "internal/mcp/server/tools_sharing.go",
+      "internal/mcp/server/tools_template.go",
+      "internal/mcp/server/tools_test_helpers.go",
+      "internal/mcp/server/tools_totp.go",
+      "internal/mcp/server/tools_unseal.go",
+      "internal/mcp/server/tools_whoami.go",
+      "internal/mcp/serverbootstrap/http.go",
+      "internal/mcp/serverbootstrap/http_lifecycle.go",
+      "internal/mcp/serverbootstrap/http_metrics.go",
+      "internal/mcp/serverbootstrap/http_nometrics.go",
+      "internal/mcp/serverbootstrap/http_setup.go",
+      "internal/mcp/serverbootstrap/oauth.go",
+      "internal/mcp/serverbootstrap/stdio.go",
+      "internal/mcp/serverbootstrap/tls.go",
+      "internal/mcp/serverbootstrap/wellknown.go",
+      "internal/mcp/sharing_types.go",
+      "internal/mcp/toolhash.go",
+      "internal/mcp/transport/stdio.go",
+      "internal/mcp/transport/transport.go",
+      "internal/mcp/util.go",
+      "internal/policy/authorizer.go",
+      "internal/policy/context.go",
+      "internal/policy/engine.go",
+      "internal/policy/parser.go",
+      "internal/policy/ratelimit.go",
+      "internal/policy/ratelimit_transition.go",
+      "internal/policy/types.go",
+      "internal/secureui/backend.go",
+      "internal/secureui/backend_darwin.go",
+      "internal/secureui/backend_other.go",
+      "internal/secureui/backend_tty.go",
+      "internal/secureui/backend_unix.go",
+      "internal/secureui/backend_windows.go",
+      "internal/secureui/capslock.go",
+      "internal/secureui/capslock_darwin.go",
+      "internal/secureui/capslock_linux.go",
+      "internal/secureui/capslock_other.go",
+      "internal/secureui/runner.go",
+      "internal/secureui/secureui.go",
+      "internal/template/builtins.go",
+      "internal/template/engine.go",
+      "internal/template/funcs.go",
+      "internal/template/resolver.go",
+      "internal/vault/backup_codes.go",
+      "internal/vault/cache.go",
+      "internal/vault/devices.go",
+      "internal/vault/entry.go",
+      "internal/vault/entry_canary.go",
+      "internal/vault/entry_metadata.go",
+      "internal/vault/entry_readwrite.go",
+      "internal/vault/entry_resources.go",
+      "internal/vault/entry_validate.go",
+      "internal/vault/file_digest.go",
+      "internal/vault/git.go",
+      "internal/vault/index_resources.go",
+      "internal/vault/kdf_resource_migration.go",
+      "internal/vault/lock_unix.go",
+      "internal/vault/lock_windows.go",
+      "internal/vault/manifest.go",
+      "internal/vault/manifest_updater.go",
+      "internal/vault/metrics.go",
+      "internal/vault/payment.go",
+      "internal/vault/read_admission.go",
+      "internal/vault/recipients.go",
+      "internal/vault/reencrypt.go",
+      "internal/vault/reencrypt_journal.go",
+      "internal/vault/reencrypt_journal_unix.go",
+      "internal/vault/reencrypt_journal_windows.go",
+      "internal/vault/reencrypt_unix.go",
+      "internal/vault/reencrypt_windows.go",
+      "internal/vault/retention_budget.go",
+      "internal/vault/search.go",
+      "internal/vault/search_index.go",
+      "internal/vault/service.go",
+      "internal/vault/symlink_harden.go",
+      "internal/vault/symlink_harden_windows.go",
+      "internal/vault/sync/sync.go",
+      "internal/vault/taint/taint.go",
+      "internal/vault/types.go",
+      "internal/vault/url.go",
+      "internal/vault/vault.go",
+      "internal/vault/vault_sync_reconcile.go"
+    ],
+    "source_hash": "564445a43e41f3c6b07aa3d007bfe43edd2dcc0ac77eb15a5284a805132603f8",
+    "generator_files": [
+      "internal/mcp/server/mcp_write_approval_fixture_generator_test.go",
+      "internal/mcp/server/approval_test.go",
+      "internal/mcp/server/tools_test_helpers.go",
+      "internal/mcp/server/mcpsetentry_fixture_generator_test.go"
+    ],
+    "generator_hash": "7f2896f51ee99c7c7d09be2b1899f1a1d502fc41e3c7667f0ea0d195d3eddf7a"
+  },
+  "normalizations": [
+    "terminal read/raw error wording is compared by approval failure class; Go and Rust terminal backends expose different low-level messages",
+    "terminal Directory/Git/Project context rows are omitted; they describe the checkout rather than approval behavior"
+  ],
+  "cases": [
+    {
+      "name": "set_approved_twice",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github",
+        "value": "approved-user"
+      },
+      "response": "y",
+      "text": "Set github.username = ***",
+      "error_class": "none",
+      "is_error": false,
+      "exists": true,
+      "username": "approved-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.granted",
+        "set",
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.granted",
+        "set"
+      ],
+      "approval_calls": 2,
+      "prompt_details": [
+        "set field on github field username",
+        "set field on github field username"
+      ],
+      "summary_details": [
+        "set field on github field username",
+        "set field on github field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL",
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false,
+        false
+      ],
+      "secrets_accessed": [
+        0,
+        1
+      ],
+      "prompt_timeout_seconds": [
+        30,
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github field username                       ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): yes\n\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   1 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github field username                       ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): yes\n"
+    },
+    {
+      "name": "set_denied_unterminated_summary",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github\u001b[31",
+        "value": "blocked-user"
+      },
+      "response": "n",
+      "text": "set_entry_field denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on github field username"
+      ],
+      "summary_details": [
+        "set field on github field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github field username                       ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "set_denied_unterminated_osc_summary",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github\u001b]open",
+        "value": "blocked-user"
+      },
+      "response": "n",
+      "text": "set_entry_field denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on github field username"
+      ],
+      "summary_details": [
+        "set field on github field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github field username                       ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "set_denied_osc_backslash_summary",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github\u001b]hidden\\tail",
+        "value": "blocked-user"
+      },
+      "response": "n",
+      "text": "set_entry_field denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on githubtail field username"
+      ],
+      "summary_details": [
+        "set field on githubtail field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on githubtail field username                   ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "set_denied_byte_controls_summary",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "git\t\u001bXhub",
+        "value": "blocked-user"
+      },
+      "response": "n",
+      "text": "set_entry_field denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on git\tXhub field username"
+      ],
+      "summary_details": [
+        "set field on git\tXhub field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on git\tXhub field username                    ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "set_denied_csi_intermediate_summary",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github\u001b[?25l",
+        "value": "blocked-user"
+      },
+      "response": "n",
+      "text": "set_entry_field denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on github25l field username"
+      ],
+      "summary_details": [
+        "set field on github25l field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github25l field username                    ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "set_denied_csi_unicode_summary",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github\u001b[é",
+        "value": "blocked-user"
+      },
+      "response": "n",
+      "text": "set_entry_field denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on github\ufffd field username"
+      ],
+      "summary_details": [
+        "set field on github\ufffd field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github\ufffd field username                      ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "set_denied_empty_sanitized_field_summary",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "\u001b[31",
+        "path": "github",
+        "value": "blocked-user"
+      },
+      "response": "n",
+      "text": "set_entry_field denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested",
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on github"
+      ],
+      "summary_details": [
+        "set field on github"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github                                      ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "set_prompt_read_error",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github",
+        "value": "blocked-user"
+      },
+      "response_error": "fixture read error",
+      "text": "set_entry_field approval failed: failed to read from terminal: fixture read error",
+      "error_class": "approval_failed",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on github field username"
+      ],
+      "summary_details": [
+        "set field on github field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github field username                       ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): "
+    },
+    {
+      "name": "set_prompt_timeout",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github",
+        "value": "blocked-user"
+      },
+      "response_error": "__timeout__",
+      "text": "set_entry_field approval failed: approval timed out after 30s",
+      "error_class": "approval_failed",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.requested"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "set field on github field username"
+      ],
+      "summary_details": [
+        "set field on github field username"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: set_entry_field                                          ║\n║ Details:   set field on github field username                       ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): "
+    },
+    {
+      "name": "set_no_tty",
+      "tool": "set_entry_field",
+      "arguments": {
+        "field": "username",
+        "path": "github",
+        "value": "blocked-user"
+      },
+      "text": "set_entry_field requires approval but no TTY or GUI dialog available",
+      "error_class": "no_tty",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.set_entry_field.denied"
+      ],
+      "approval_calls": 0,
+      "prompt_details": [],
+      "summary_details": [
+        "set field on github field username"
+      ],
+      "prompt_risks": [],
+      "can_remember": [],
+      "secrets_accessed": [],
+      "prompt_timeout_seconds": []
+    },
+    {
+      "name": "delete_approved",
+      "tool": "delete_entry",
+      "arguments": {
+        "path": "github"
+      },
+      "response": "yes",
+      "text": "Successfully deleted entry: github",
+      "error_class": "none",
+      "is_error": false,
+      "exists": false,
+      "audit_actions": [
+        "approval.delete_entry.requested",
+        "approval.delete_entry.granted",
+        "delete"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "delete entry on github"
+      ],
+      "summary_details": [
+        "delete entry on github"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: delete_entry                                             ║\n║ Details:   delete entry on github                                   ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): yes\n"
+    },
+    {
+      "name": "delete_denied",
+      "tool": "delete_entry",
+      "arguments": {
+        "path": "github"
+      },
+      "response": "no",
+      "text": "delete_entry denied: user did not approve",
+      "error_class": "denied",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.delete_entry.requested",
+        "approval.delete_entry.denied"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [
+        "delete entry on github"
+      ],
+      "summary_details": [
+        "delete entry on github"
+      ],
+      "prompt_risks": [
+        "CRITICAL"
+      ],
+      "can_remember": [
+        false
+      ],
+      "secrets_accessed": [
+        0
+      ],
+      "prompt_timeout_seconds": [
+        30
+      ],
+      "prompt_text": "\n╔════════════════════════════════════════════════════════════════════╗\n║                  MCP OPERATION APPROVAL REQUIRED                   ║\n╠════════════════════════════════════════════════════════════════════╣\n║ Agent:     fixture                                                  ║\n║ Risk:      🔴 CRITICAL                                               ║\n║ Secrets:   0 accessed this session                                  ║\n║────────────────────────────────────────────────────────────────────║\n║ Operation: delete_entry                                             ║\n║ Details:   delete entry on github                                   ║\n╚════════════════════════════════════════════════════════════════════╝\n\nApprove this operation? (y/n): no\n"
+    },
+    {
+      "name": "delete_prompt_raw_error",
+      "tool": "delete_entry",
+      "arguments": {
+        "path": "github"
+      },
+      "raw_error": "fixture raw error",
+      "text": "delete_entry approval failed: failed to set terminal raw mode: fixture raw error",
+      "error_class": "approval_failed",
+      "is_error": true,
+      "exists": true,
+      "username": "fixture-user",
+      "audit_actions": [
+        "approval.delete_entry.requested"
+      ],
+      "approval_calls": 1,
+      "prompt_details": [],
+      "summary_details": [
+        "delete entry on github"
+      ],
+      "prompt_risks": [],
+      "can_remember": [],
+      "secrets_accessed": [],
+      "prompt_timeout_seconds": []
+    }
+  ]
+}

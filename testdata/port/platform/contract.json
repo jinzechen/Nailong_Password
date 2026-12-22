@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "oracle": {
+    "commit": "58d978bb53a1dc6257b3a0e3154f7bd29fdd3fd9",
+    "commit_sha": "58d978bb53a1dc6257b3a0e3154f7bd29fdd3fd9",
+    "release": "unreleased",
+    "source_files": [
+      "internal/clipboard/clipboard.go",
+      "internal/clipboard/clipboard_signal_unix.go",
+      "internal/clipboard/clipboard_signal_windows.go",
+      "internal/clipboard/interface.go",
+      "internal/clipboard/null_clipboard.go",
+      "internal/clipboard/provider.go",
+      "internal/clipboard/system_clipboard.go",
+      "internal/config/config.go",
+      "internal/config/config_load.go",
+      "internal/config/config_merge.go",
+      "internal/config/config_save.go",
+      "internal/config/config_validate.go",
+      "internal/config/dottedpath.go",
+      "internal/config/migrate.go",
+      "internal/config/migrate_copy_unix.go",
+      "internal/config/migrate_copy_windows.go",
+      "internal/config/migrate_source_unix.go",
+      "internal/config/migrate_source_windows.go",
+      "internal/config/paths.go",
+      "internal/config/presets.go",
+      "internal/config/schema.go",
+      "internal/config/warn.go",
+      "internal/secureui/backend.go",
+      "internal/secureui/backend_darwin.go",
+      "internal/secureui/backend_other.go",
+      "internal/secureui/backend_tty.go",
+      "internal/secureui/backend_unix.go",
+      "internal/secureui/backend_windows.go",
+      "internal/secureui/capslock.go",
+      "internal/secureui/capslock_darwin.go",
+      "internal/secureui/capslock_linux.go",
+      "internal/secureui/capslock_other.go",
+      "internal/secureui/runner.go",
+      "internal/secureui/secureui.go"
+    ],
+    "source_digest": "c7a956cf7cc56d42afb3e4328f204b037f5d81060d4fbb3270563d99b0416213",
+    "generator_digest": "76dcb6d0a2ecef9d043d56beeec9efb16efc17441f183a656670abb30f04f830"
+  },
+  "cases": null,
+  "platform_cases": [
+    {
+      "name": "format_description_path_field",
+      "input": "description+path+field",
+      "expected": "A description\n\nEntry: entry\nField: password",
+      "native_evidence": "injected-only; native secure UI unavailable to this fixture"
+    },
+    {
+      "name": "format_description_only",
+      "input": "description",
+      "expected": "A description",
+      "native_evidence": "injected-only; native secure UI unavailable to this fixture"
+    },
+    {
+      "name": "clipboard_verify_unchanged",
+      "input": "expected_absent=secret/current_matches=false",
+      "expected": "ok",
+      "native_evidence": "injected-only; clipboard OS backend not exercised"
+    },
+    {
+      "name": "clipboard_verify_unchanged",
+      "input": "expected_absent=secret/current_matches=true",
+      "expected": "error",
+      "error_class": "not_cleared",
+      "native_evidence": "injected-only; clipboard OS backend not exercised"
+    }
+  ]
+}

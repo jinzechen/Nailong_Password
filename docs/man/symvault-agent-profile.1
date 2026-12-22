@@ -1,0 +1,71 @@
+.nh
+.TH "SYMVAULT" "1" "Sep 2026" "Symaira Vault" "Symaira Vault Manual"
+
+.SH NAME
+symvault-agent-profile - Manage agent profiles
+
+
+.SH SYNOPSIS
+\fBsymvault agent profile [flags]\fP
+
+
+.SH DESCRIPTION
+Show, edit, and export agent profiles.
+
+
+.SH OPTIONS
+\fB-h\fP, \fB--help\fP[=false]
+	help for profile
+
+
+.SH OPTIONS INHERITED FROM PARENT COMMANDS
+\fB--color\fP="auto"
+	When to emit ANSI color: auto, always, never
+
+.PP
+\fB--json\fP[=false]
+	Output format shorthand for --output json; overrides --output when both are specified
+
+.PP
+\fB--no-pipe-warning\fP[=false]
+	suppress 'reading from non-TTY' warning when piping secrets
+
+.PP
+\fB--output\fP="text"
+	Output format (text, json, yaml)
+
+.PP
+\fB--profile\fP=""
+	use a named vault profile
+
+.PP
+\fB--quiet\fP[=false]
+	suppress non-error output
+
+.PP
+\fB--theme\fP=""
+	Color preset: default, highcontrast, colorblind (or SYMVAULT_THEME)
+
+.PP
+\fB--vault\fP="~/.symvault"
+	path to the password vault
+
+
+.SH EXAMPLE
+.EX
+  # Show agent profile
+  symvault agent profile show my-agent
+
+  # Show profile as JSON
+  symvault agent profile show my-agent --output json
+
+  # Edit agent profile in $EDITOR
+  symvault agent profile edit my-agent
+
+  # Export profile as YAML to stdout
+  symvault agent profile export my-agent
+.EE
+
+
+.SH SEE ALSO
+\fBsymvault-agent(1)\fP, \fBsymvault-agent-profile-edit(1)\fP, \fBsymvault-agent-profile-export(1)\fP, \fBsymvault-agent-profile-show(1)\fP

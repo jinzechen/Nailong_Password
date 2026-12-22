@@ -1,0 +1,1317 @@
+{
+  "revision": "58d978bb53a1dc6257b3a0e3154f7bd29fdd3fd9",
+  "go_version": "go1.26.6",
+  "source_digest": "1462b28d79b8d3dbaf622c4d7a8e71e115f498a136404f15f4e82b99d20cd5f3",
+  "generator_digest": "9d69503c9e668042cb6cc55e6c995af283fe5ab92c197cfdd6379cd672a2ba3c",
+  "payload": "synthetic-manifest-value",
+  "vectors": [
+    {
+      "name": "omitted",
+      "input": {},
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "input": {
+        "path": ""
+      },
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ordinary",
+      "input": {
+        "path": "nested.name/key.v1"
+      },
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "nested.name/key.v1": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "nested.name/key.v1": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "traversal",
+      "input": {
+        "path": "../outside"
+      },
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "../outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "../outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dot",
+      "input": {
+        "path": "."
+      },
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            ".": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            ".": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "absolute",
+      "input": {
+        "path": "/outside"
+      },
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "/outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "/outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spelling",
+      "input": {
+        "path": " spaced//key\\leaf "
+      },
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            " spaced//key\\leaf ": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            " spaced//key\\leaf ": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nul",
+      "input": {
+        "path": "nul\u0000key"
+      },
+      "pseudonymize": false,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "nul\u0000key": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "nul\u0000key": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "omitted",
+      "input": {},
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "input": {
+        "path": ""
+      },
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ordinary",
+      "input": {
+        "path": "nested.name/key.v1"
+      },
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "nested.name/key.v1": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "nested.name/key.v1": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "traversal",
+      "input": {
+        "path": "../outside"
+      },
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "../outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "../outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dot",
+      "input": {
+        "path": "."
+      },
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            ".": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            ".": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "absolute",
+      "input": {
+        "path": "/outside"
+      },
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "/outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "/outside": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spelling",
+      "input": {
+        "path": " spaced//key\\leaf "
+      },
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            " spaced//key\\leaf ": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            " spaced//key\\leaf ": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nul",
+      "input": {
+        "path": "nul\u0000key"
+      },
+      "pseudonymize": true,
+      "steps": [
+        {
+          "error": "",
+          "exists": false,
+          "version": 0,
+          "generation": 0,
+          "entries": {},
+          "mode": 0,
+          "times_valid": false,
+          "created_preserved": false,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 1,
+          "entries": {
+            "nul\u0000key": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 2,
+          "entries": {
+            "nul\u0000key": {
+              "sha256": "594baf83ad99210e6ff33f85a79ab129dc6ca244df0d3356d2c9d8d6e7eb5588",
+              "size": 24
+            }
+          },
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        },
+        {
+          "error": "",
+          "exists": true,
+          "version": 1,
+          "generation": 3,
+          "entries": {},
+          "mode": 384,
+          "times_valid": true,
+          "created_preserved": true,
+          "files": [
+            ".lock",
+            "config.yaml",
+            "identity.age",
+            "manifest.age"
+          ]
+        }
+      ]
+    }
+  ]
+}

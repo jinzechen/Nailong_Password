@@ -1,0 +1,20 @@
+# Raw value access is exceptional even in the product's Rust API. Scope
+# exceptions to reviewed owner functions; see ADR 0052 and lint-owners.tsv.
+disallowed-methods = [
+  { path = "symvault_crypto::decrypt", reason = "use the store's typed approved release", allow-invalid = true },
+  { path = "symvault_crypto::decrypt_bounded", reason = "bounded raw decrypt belongs to the store/crypto owner", allow-invalid = true },
+  { path = "symvault_crypto::entry_decryptor", reason = "raw age access belongs to the crypto owner", allow-invalid = true },
+  { path = "symvault_core::secret::Secret::expose_secret", reason = "unwrapping a secret belongs at the reviewed sink", allow-invalid = true },
+  { path = "symvault_core::secret::Secret::expose_secret_mut", reason = "mutable plaintext belongs at the reviewed sink or zeroizer", allow-invalid = true },
+  { path = "symvault_store::Store::get", reason = "use Store::metadata or Store::release rather than an unapproved entry read", allow-invalid = true },
+  { path = "symvault_store::ReadSession::get", reason = "use ReadSession::metadata or ReadSession::release", allow-invalid = true },
+  { path = "symvault_crypto::decrypt_scrypt", reason = "passphrase envelope decryption belongs to the crypto/KDF owner", allow-invalid = true },
+  { path = "symvault_crypto::decrypt_argon2id", reason = "passphrase envelope decryption belongs to the crypto/KDF owner", allow-invalid = true },
+  { path = "symvault_crypto::decrypt_index", reason = "index plaintext belongs to the search-index storage owner", allow-invalid = true },
+  { path = "symvault_crypto::decrypt_identity", reason = "identity envelopes are not entry values; unwrap only in a reviewed identity owner", allow-invalid = true },
+  { path = "symvault_crypto::decrypt_identity_for_legacy_kdf_migration", reason = "legacy identity KDF migration only; returns a typed Identity", allow-invalid = true },
+  { path = "symvault_crypto::recover_zero_key_identity", reason = "zero-key recovery returns a typed Identity under an independent authority", allow-invalid = true },
+  { path = "symvault_crypto::recover_zero_key_identity_with_authorities", reason = "zero-key recovery returns a typed Identity under independent authorities", allow-invalid = true },
+  { path = "symvault_store::Store::entry_snapshot", reason = "use Store::release or the approved write-transaction owner", allow-invalid = true },
+  { path = "symvault_store::decode_entry_plaintext", reason = "entry plaintext decoding belongs to the storage owner", allow-invalid = true },
+]

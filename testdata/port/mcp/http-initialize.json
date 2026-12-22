@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "oracle": {
+    "commit": "d1cd0f97ac550bc3020bc86b0514989f8d28d95c",
+    "commit_sha": "d1cd0f97ac550bc3020bc86b0514989f8d28d95c",
+    "source_files": [
+      "internal/approval/enroll.go",
+      "internal/approval/http.go",
+      "internal/approval/local.go",
+      "internal/approval/queue.go",
+      "internal/config/config.go",
+      "internal/config/config_load.go",
+      "internal/config/config_merge.go",
+      "internal/config/config_save.go",
+      "internal/config/config_validate.go",
+      "internal/config/dottedpath.go",
+      "internal/config/migrate.go",
+      "internal/config/migrate_copy_unix.go",
+      "internal/config/migrate_copy_windows.go",
+      "internal/config/migrate_source_unix.go",
+      "internal/config/migrate_source_windows.go",
+      "internal/config/paths.go",
+      "internal/config/presets.go",
+      "internal/config/schema.go",
+      "internal/config/warn.go",
+      "internal/crypto/age.go",
+      "internal/crypto/argon2_resources.go",
+      "internal/crypto/argon2id.go",
+      "internal/crypto/diceware.go",
+      "internal/crypto/hmac.go",
+      "internal/crypto/interop.go",
+      "internal/crypto/keygen.go",
+      "internal/crypto/keystore.go",
+      "internal/crypto/password.go",
+      "internal/crypto/secstring_other.go",
+      "internal/crypto/secstring_unix.go",
+      "internal/crypto/symmetric.go",
+      "internal/crypto/totp.go",
+      "internal/fsutil/createsensitiveoutput.go",
+      "internal/fsutil/doc.go",
+      "internal/fsutil/reexport.go",
+      "internal/fsutil/safepath/doc.go",
+      "internal/fsutil/safepath/manager_unix.go",
+      "internal/fsutil/safepath/manager_windows.go",
+      "internal/fsutil/safepath/safepath.go",
+      "internal/fsutil/safewrite_windows.go",
+      "internal/mcp/apitemplates/auth.go",
+      "internal/mcp/apitemplates/template.go",
+      "internal/mcp/auth/auth.go",
+      "internal/mcp/auth/token.go",
+      "internal/mcp/auth/token_ratelimit.go",
+      "internal/mcp/errors/codes.go",
+      "internal/mcp/install/agent.go",
+      "internal/mcp/install/config.go",
+      "internal/mcp/install/detect.go",
+      "internal/mcp/install/installer.go",
+      "internal/mcp/masking/doc.go",
+      "internal/mcp/masking/sanitizer.go",
+      "internal/mcp/masking/validator.go",
+      "internal/mcp/mcptypes.go",
+      "internal/mcp/server/approval.go",
+      "internal/mcp/server/approval_helper.go",
+      "internal/mcp/server/command_policy.go",
+      "internal/mcp/server/grant_keys.go",
+      "internal/mcp/server/grant_keys_fallback.go",
+      "internal/mcp/server/hooks.go",
+      "internal/mcp/server/hooks_builtin.go",
+      "internal/mcp/server/http_helpers.go",
+      "internal/mcp/server/leanmode.go",
+      "internal/mcp/server/prompt_registry.go",
+      "internal/mcp/server/protocol.go",
+      "internal/mcp/server/render.go",
+      "internal/mcp/server/secure_input.go",
+      "internal/mcp/server/server.go",
+      "internal/mcp/server/server_approval.go",
+      "internal/mcp/server/server_authorize.go",
+      "internal/mcp/server/server_dispatch.go",
+      "internal/mcp/server/setup.go",
+      "internal/mcp/server/sharing_store.go",
+      "internal/mcp/server/tool_registry.go",
+      "internal/mcp/server/tools_audit_self.go",
+      "internal/mcp/server/tools_auth.go",
+      "internal/mcp/server/tools_autotype.go",
+      "internal/mcp/server/tools_clipboard.go",
+      "internal/mcp/server/tools_delete.go",
+      "internal/mcp/server/tools_execute_api_request.go",
+      "internal/mcp/server/tools_execute_with_secret.go",
+      "internal/mcp/server/tools_find.go",
+      "internal/mcp/server/tools_generate.go",
+      "internal/mcp/server/tools_get.go",
+      "internal/mcp/server/tools_health.go",
+      "internal/mcp/server/tools_list.go",
+      "internal/mcp/server/tools_perplexity.go",
+      "internal/mcp/server/tools_prepare_payment.go",
+      "internal/mcp/server/tools_request_credential.go",
+      "internal/mcp/server/tools_run.go",
+      "internal/mcp/server/tools_sanitize.go",
+      "internal/mcp/server/tools_search.go",
+      "internal/mcp/server/tools_search_openai.go",
+      "internal/mcp/server/tools_secure_input.go",
+      "internal/mcp/server/tools_set.go",
+      "internal/mcp/server/tools_sharing.go",
+      "internal/mcp/server/tools_template.go",
+      "internal/mcp/server/tools_test_helpers.go",
+      "internal/mcp/server/tools_totp.go",
+      "internal/mcp/server/tools_unseal.go",
+      "internal/mcp/server/tools_whoami.go",
+      "internal/mcp/serverbootstrap/http.go",
+      "internal/mcp/serverbootstrap/http_lifecycle.go",
+      "internal/mcp/serverbootstrap/http_metrics.go",
+      "internal/mcp/serverbootstrap/http_nometrics.go",
+      "internal/mcp/serverbootstrap/http_setup.go",
+      "internal/mcp/serverbootstrap/oauth.go",
+      "internal/mcp/serverbootstrap/stdio.go",
+      "internal/mcp/serverbootstrap/tls.go",
+      "internal/mcp/serverbootstrap/wellknown.go",
+      "internal/mcp/sharing_types.go",
+      "internal/mcp/toolhash.go",
+      "internal/mcp/transport/stdio.go",
+      "internal/mcp/transport/transport.go",
+      "internal/mcp/util.go",
+      "internal/policy/authorizer.go",
+      "internal/policy/context.go",
+      "internal/policy/engine.go",
+      "internal/policy/parser.go",
+      "internal/policy/ratelimit.go",
+      "internal/policy/ratelimit_transition.go",
+      "internal/policy/types.go",
+      "internal/secureui/backend.go",
+      "internal/secureui/backend_darwin.go",
+      "internal/secureui/backend_other.go",
+      "internal/secureui/backend_tty.go",
+      "internal/secureui/backend_unix.go",
+      "internal/secureui/backend_windows.go",
+      "internal/secureui/capslock.go",
+      "internal/secureui/capslock_darwin.go",
+      "internal/secureui/capslock_linux.go",
+      "internal/secureui/capslock_other.go",
+      "internal/secureui/runner.go",
+      "internal/secureui/secureui.go",
+      "internal/template/builtins.go",
+      "internal/template/engine.go",
+      "internal/template/funcs.go",
+      "internal/template/resolver.go",
+      "internal/vault/backup_codes.go",
+      "internal/vault/cache.go",
+      "internal/vault/devices.go",
+      "internal/vault/entry.go",
+      "internal/vault/entry_canary.go",
+      "internal/vault/entry_metadata.go",
+      "internal/vault/entry_readwrite.go",
+      "internal/vault/entry_resources.go",
+      "internal/vault/entry_validate.go",
+      "internal/vault/file_digest.go",
+      "internal/vault/git.go",
+      "internal/vault/index_resources.go",
+      "internal/vault/kdf_resource_migration.go",
+      "internal/vault/lock_unix.go",
+      "internal/vault/lock_windows.go",
+      "internal/vault/manifest.go",
+      "internal/vault/manifest_updater.go",
+      "internal/vault/metrics.go",
+      "internal/vault/payment.go",
+      "internal/vault/read_admission.go",
+      "internal/vault/recipients.go",
+      "internal/vault/reencrypt.go",
+      "internal/vault/reencrypt_journal.go",
+      "internal/vault/reencrypt_journal_unix.go",
+      "internal/vault/reencrypt_journal_windows.go",
+      "internal/vault/reencrypt_unix.go",
+      "internal/vault/reencrypt_windows.go",
+      "internal/vault/retention_budget.go",
+      "internal/vault/search.go",
+      "internal/vault/search_index.go",
+      "internal/vault/service.go",
+      "internal/vault/symlink_harden.go",
+      "internal/vault/symlink_harden_windows.go",
+      "internal/vault/sync/sync.go",
+      "internal/vault/taint/taint.go",
+      "internal/vault/types.go",
+      "internal/vault/url.go",
+      "internal/vault/vault.go",
+      "internal/vault/vault_sync_reconcile.go"
+    ],
+    "source_digest": "cc06f4204e428ba553a5f42d6696035fdfc0346567a57f2683e52c67c6f4b4d1",
+    "generator_files": [
+      "scripts/rust-port/cmd/http001initgen/main.go"
+    ],
+    "generator_digest": "c0a20861accca99ad2af2b97338571c4e30ba861a50d69cf9f8320bd8abb4717"
+  },
+  "server_name": "symaira",
+  "server_version": "1.0.0",
+  "cases": [
+    {
+      "name": "initialize",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "text/event-stream, application/json",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"1\"}}}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1083",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"tools\":{},\"prompts\":{}},\"serverInfo\":{\"name\":\"symaira\",\"version\":\"1.0.0\"},\"protocolVersion\":\"2025-11-25\",\"instructions\":\"SymVault redacts secret values by default: get_entry and get_entry_value return a reference (a \\\"handle\\\", e.g. op://path/field) instead of the plaintext, plus a per-field \\\"usage\\\" hint. Do not try to resolve that reference yourself — you are not meant to see the value.\\n\\nTo consume a secret without seeing it:\\n  - run_command / execute_with_secret: pass \\\"path.field\\\" (not the op:// handle) as an env map value, e.g. {\\\"env\\\": {\\\"GH_TOKEN\\\": \\\"github.token\\\"}}. SymVault resolves and injects it; only the child process sees the value.\\n  - copy_to_clipboard / autotype: for interactive, human-facing use.\\n  - request_credential: ask the user to supply or confirm a credential directly.\\n\\nIf a tool call is denied (run_denied / not in allowed_tools), the error names the exact profile fix — read it before giving up. See docs/agent-integration.md for the full recipe and a runner-profile example.\"}}\n"
+      }
+    },
+    {
+      "name": "authenticated_prompts_list_after_initialize",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1754",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"prompts\":[{\"arguments\":[{\"description\":\"Friendly name of the service, e.g. 'GitHub' or 'AWS prod'\",\"name\":\"service_name\",\"required\":false},{\"description\":\"Vault entry path. If omitted, derive a slug from service_name.\",\"name\":\"path\",\"required\":false}],\"description\":\"Guided workflow to add a new credential to the Symaira Vault vault. Sensitive fields are collected via secure dialog so the agent never sees the value.\",\"name\":\"add-credential\"},{\"arguments\":[{\"description\":\"Vault entry path to rotate\",\"name\":\"path\",\"required\":true},{\"description\":\"New password length (default 32)\",\"name\":\"length\",\"required\":false}],\"description\":\"Rotate the password/token on an existing Symaira Vault entry by generating a new value, storing it, and reminding the user to update it server-side.\",\"name\":\"rotate-credential\"},{\"arguments\":[{\"description\":\"Search query\",\"name\":\"query\",\"required\":true},{\"description\":\"What the user wants to do with the credential (login / curl / terraform / ...)\",\"name\":\"task\",\"required\":false}],\"description\":\"Find an Symaira Vault entry by query and suggest the right consumption tool (copy_to_clipboard, autotype, execute_with_secret) based on the user's stated task.\",\"name\":\"find-and-use\"},{\"arguments\":[{\"description\":\"Vault entry path to share\",\"name\":\"path\",\"required\":true},{\"description\":\"Name of the receiving agent profile\",\"name\":\"to_agent\",\"required\":true},{\"description\":\"Time-to-live for the grant, default '1h'\",\"name\":\"ttl\",\"required\":false},{\"description\":\"Optional single field to share instead of the whole entry\",\"name\":\"secret_field\",\"required\":false}],\"description\":\"Create a share grant for another agent and explain the human-approval flow.\",\"name\":\"share-credential\"}]}}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_sse_only_prompts_list_rejected",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":22,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 406,
+        "headers": {
+          "Content-Length": "113",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"Accept must include application/json and text/event-stream\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_initialized_notification_accepted",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "Content-Length": "0"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_prompts_list_after_initialized_notification",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":21,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1755",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":21,\"result\":{\"prompts\":[{\"arguments\":[{\"description\":\"Friendly name of the service, e.g. 'GitHub' or 'AWS prod'\",\"name\":\"service_name\",\"required\":false},{\"description\":\"Vault entry path. If omitted, derive a slug from service_name.\",\"name\":\"path\",\"required\":false}],\"description\":\"Guided workflow to add a new credential to the Symaira Vault vault. Sensitive fields are collected via secure dialog so the agent never sees the value.\",\"name\":\"add-credential\"},{\"arguments\":[{\"description\":\"Vault entry path to rotate\",\"name\":\"path\",\"required\":true},{\"description\":\"New password length (default 32)\",\"name\":\"length\",\"required\":false}],\"description\":\"Rotate the password/token on an existing Symaira Vault entry by generating a new value, storing it, and reminding the user to update it server-side.\",\"name\":\"rotate-credential\"},{\"arguments\":[{\"description\":\"Search query\",\"name\":\"query\",\"required\":true},{\"description\":\"What the user wants to do with the credential (login / curl / terraform / ...)\",\"name\":\"task\",\"required\":false}],\"description\":\"Find an Symaira Vault entry by query and suggest the right consumption tool (copy_to_clipboard, autotype, execute_with_secret) based on the user's stated task.\",\"name\":\"find-and-use\"},{\"arguments\":[{\"description\":\"Vault entry path to share\",\"name\":\"path\",\"required\":true},{\"description\":\"Name of the receiving agent profile\",\"name\":\"to_agent\",\"required\":true},{\"description\":\"Time-to-live for the grant, default '1h'\",\"name\":\"ttl\",\"required\":false},{\"description\":\"Optional single field to share instead of the whole entry\",\"name\":\"secret_field\",\"required\":false}],\"description\":\"Create a share grant for another agent and explain the human-approval flow.\",\"name\":\"share-credential\"}]}}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_sse_get_rejected_with_allow_post",
+      "go_authenticated": true,
+      "request": {
+        "method": "GET",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": true,
+        "body": ""
+      },
+      "response": {
+        "status": 405,
+        "headers": {
+          "Allow": "POST",
+          "Content-Length": "73",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"method not allowed\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_unsupported_protocol_version",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "1999-01-01",
+        "agent": "default",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "Content-Length": "94",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"unsupported MCP-Protocol-Version\",\"code\":-32600},\"jsonrpc\":\"2.0\",\"id\":3}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "missing_bearer_rejected",
+      "go_authenticated": false,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": false,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"initialize\"}"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "Content-Length": "13",
+          "Content-Type": "text/plain; charset=utf-8"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "unauthorized\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "initialize_health_token",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "token_agent": "default",
+        "allowed_tools": [
+          "health"
+        ],
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"1\"}}}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1083",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":8,\"result\":{\"capabilities\":{\"tools\":{},\"prompts\":{}},\"serverInfo\":{\"name\":\"symaira\",\"version\":\"1.0.0\"},\"protocolVersion\":\"2025-11-25\",\"instructions\":\"SymVault redacts secret values by default: get_entry and get_entry_value return a reference (a \\\"handle\\\", e.g. op://path/field) instead of the plaintext, plus a per-field \\\"usage\\\" hint. Do not try to resolve that reference yourself — you are not meant to see the value.\\n\\nTo consume a secret without seeing it:\\n  - run_command / execute_with_secret: pass \\\"path.field\\\" (not the op:// handle) as an env map value, e.g. {\\\"env\\\": {\\\"GH_TOKEN\\\": \\\"github.token\\\"}}. SymVault resolves and injects it; only the child process sees the value.\\n  - copy_to_clipboard / autotype: for interactive, human-facing use.\\n  - request_credential: ask the user to supply or confirm a credential directly.\\n\\nIf a tool call is denied (run_denied / not in allowed_tools), the error names the exact profile fix — read it before giving up. See docs/agent-integration.md for the full recipe and a runner-profile example.\"}}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_allowed_health_tool",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "text/event-stream, application/json",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "token_agent": "default",
+        "allowed_tools": [
+          "health"
+        ],
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"health\",\"arguments\":{}}}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "188",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"content\":[{\"text\":\"{\\\"server\\\":\\\"Symaira Vault MCP\\\",\\\"status\\\":\\\"healthy\\\",\\\"transport\\\":\\\"\\\",\\\"version\\\":\\\"1.0.0\\\"}\",\"type\":\"text\"}],\"isError\":false}}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_sse_only_health_tool_rejected",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "token_agent": "default",
+        "allowed_tools": [
+          "health"
+        ],
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":24,\"method\":\"tools/call\",\"params\":{\"name\":\"health\",\"arguments\":{}}}"
+      },
+      "response": {
+        "status": 406,
+        "headers": {
+          "Content-Length": "113",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"Accept must include application/json and text/event-stream\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "token_agent_mismatch_rejected",
+      "go_authenticated": false,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "other",
+        "token_name": "health",
+        "token_agent": "default",
+        "allowed_tools": [
+          "health"
+        ],
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"health\",\"arguments\":{}}}"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "Content-Length": "61",
+          "Content-Type": "text/plain; charset=utf-8"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "forbidden: token agent does not match X-Symaira-Agent header\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "initialize_limited_token",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "limited",
+        "token_agent": "default",
+        "allowed_tools": [
+          "list_entries"
+        ],
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"1\"}}}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1083",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":9,\"result\":{\"capabilities\":{\"tools\":{},\"prompts\":{}},\"serverInfo\":{\"name\":\"symaira\",\"version\":\"1.0.0\"},\"protocolVersion\":\"2025-11-25\",\"instructions\":\"SymVault redacts secret values by default: get_entry and get_entry_value return a reference (a \\\"handle\\\", e.g. op://path/field) instead of the plaintext, plus a per-field \\\"usage\\\" hint. Do not try to resolve that reference yourself — you are not meant to see the value.\\n\\nTo consume a secret without seeing it:\\n  - run_command / execute_with_secret: pass \\\"path.field\\\" (not the op:// handle) as an env map value, e.g. {\\\"env\\\": {\\\"GH_TOKEN\\\": \\\"github.token\\\"}}. SymVault resolves and injects it; only the child process sees the value.\\n  - copy_to_clipboard / autotype: for interactive, human-facing use.\\n  - request_credential: ask the user to supply or confirm a credential directly.\\n\\nIf a tool call is denied (run_denied / not in allowed_tools), the error names the exact profile fix — read it before giving up. See docs/agent-integration.md for the full recipe and a runner-profile example.\"}}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "authenticated_tool_scope_denied",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "limited",
+        "token_agent": "default",
+        "allowed_tools": [
+          "list_entries"
+        ],
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"get_entry\",\"arguments\":{\"path\":\"fixture\"}}}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "137",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"content\":[{\"text\":\"Tool \\\"get_entry\\\" requires tier \\\"token_scope\\\"\",\"type\":\"text\"}],\"isError\":true}}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "foreign_origin_rejected",
+      "go_authenticated": false,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "https://attacker.example",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": false,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":10,\"method\":\"initialize\"}"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "Content-Length": "76",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"invalid Origin header\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "malformed_origin_rejected",
+      "go_authenticated": false,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://%",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": false,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":11,\"method\":\"initialize\"}"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "Content-Length": "76",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"invalid Origin header\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "matching_host_and_origin_reaches_authentication",
+      "go_authenticated": false,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "attacker.example",
+        "origin": "https://attacker.example",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": false,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":12,\"method\":\"initialize\"}"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "Content-Length": "13",
+          "Content-Type": "text/plain; charset=utf-8"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "unauthorized\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "malformed_content_type_rejected",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json; charset=\"broken;still",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":13,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 415,
+        "headers": {
+          "Content-Length": "92",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"Content-Type must be application/json\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "malformed_accept_rejected",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "text/event-stream, application/json; q=\"broken,still",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":14,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 406,
+        "headers": {
+          "Content-Length": "113",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"Accept must include application/json and text/event-stream\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "oversized_body_rejected",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "",
+        "body_repeat": 1048577
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "Content-Length": "67",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"invalid JSON\",\"code\":-32700},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "oversized_header_reaches_mcp_handler",
+      "go_authenticated": false,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":15,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"1\"}}}",
+        "header_repeat": 17408
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1084",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":15,\"result\":{\"capabilities\":{\"tools\":{},\"prompts\":{}},\"serverInfo\":{\"name\":\"symaira\",\"version\":\"1.0.0\"},\"protocolVersion\":\"2025-11-25\",\"instructions\":\"SymVault redacts secret values by default: get_entry and get_entry_value return a reference (a \\\"handle\\\", e.g. op://path/field) instead of the plaintext, plus a per-field \\\"usage\\\" hint. Do not try to resolve that reference yourself — you are not meant to see the value.\\n\\nTo consume a secret without seeing it:\\n  - run_command / execute_with_secret: pass \\\"path.field\\\" (not the op:// handle) as an env map value, e.g. {\\\"env\\\": {\\\"GH_TOKEN\\\": \\\"github.token\\\"}}. SymVault resolves and injects it; only the child process sees the value.\\n  - copy_to_clipboard / autotype: for interactive, human-facing use.\\n  - request_credential: ask the user to supply or confirm a credential directly.\\n\\nIf a tool call is denied (run_denied / not in allowed_tools), the error names the exact profile fix — read it before giving up. See docs/agent-integration.md for the full recipe and a runner-profile example.\"}}\n"
+      }
+    },
+    {
+      "name": "content_type_quoted_semicolon_accepted",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json; profile=\"a;b\"",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":16,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1755",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":16,\"result\":{\"prompts\":[{\"arguments\":[{\"description\":\"Friendly name of the service, e.g. 'GitHub' or 'AWS prod'\",\"name\":\"service_name\",\"required\":false},{\"description\":\"Vault entry path. If omitted, derive a slug from service_name.\",\"name\":\"path\",\"required\":false}],\"description\":\"Guided workflow to add a new credential to the Symaira Vault vault. Sensitive fields are collected via secure dialog so the agent never sees the value.\",\"name\":\"add-credential\"},{\"arguments\":[{\"description\":\"Vault entry path to rotate\",\"name\":\"path\",\"required\":true},{\"description\":\"New password length (default 32)\",\"name\":\"length\",\"required\":false}],\"description\":\"Rotate the password/token on an existing Symaira Vault entry by generating a new value, storing it, and reminding the user to update it server-side.\",\"name\":\"rotate-credential\"},{\"arguments\":[{\"description\":\"Search query\",\"name\":\"query\",\"required\":true},{\"description\":\"What the user wants to do with the credential (login / curl / terraform / ...)\",\"name\":\"task\",\"required\":false}],\"description\":\"Find an Symaira Vault entry by query and suggest the right consumption tool (copy_to_clipboard, autotype, execute_with_secret) based on the user's stated task.\",\"name\":\"find-and-use\"},{\"arguments\":[{\"description\":\"Vault entry path to share\",\"name\":\"path\",\"required\":true},{\"description\":\"Name of the receiving agent profile\",\"name\":\"to_agent\",\"required\":true},{\"description\":\"Time-to-live for the grant, default '1h'\",\"name\":\"ttl\",\"required\":false},{\"description\":\"Optional single field to share instead of the whole entry\",\"name\":\"secret_field\",\"required\":false}],\"description\":\"Create a share grant for another agent and explain the human-approval flow.\",\"name\":\"share-credential\"}]}}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "accept_quoted_comma_rejected",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json; q=\"a,b\", text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":17,\"method\":\"prompts/list\"}"
+      },
+      "response": {
+        "status": 406,
+        "headers": {
+          "Content-Length": "113",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"error\":{\"message\":\"Accept must include application/json and text/event-stream\",\"code\":-32600},\"jsonrpc\":\"2.0\"}\n",
+        "connection_reused": true
+      }
+    },
+    {
+      "name": "duplicate_authorization_first_value_reaches_handler",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":18,\"method\":\"prompts/list\"}",
+        "duplicate_authorization": true
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1755",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":18,\"result\":{\"prompts\":[{\"arguments\":[{\"description\":\"Friendly name of the service, e.g. 'GitHub' or 'AWS prod'\",\"name\":\"service_name\",\"required\":false},{\"description\":\"Vault entry path. If omitted, derive a slug from service_name.\",\"name\":\"path\",\"required\":false}],\"description\":\"Guided workflow to add a new credential to the Symaira Vault vault. Sensitive fields are collected via secure dialog so the agent never sees the value.\",\"name\":\"add-credential\"},{\"arguments\":[{\"description\":\"Vault entry path to rotate\",\"name\":\"path\",\"required\":true},{\"description\":\"New password length (default 32)\",\"name\":\"length\",\"required\":false}],\"description\":\"Rotate the password/token on an existing Symaira Vault entry by generating a new value, storing it, and reminding the user to update it server-side.\",\"name\":\"rotate-credential\"},{\"arguments\":[{\"description\":\"Search query\",\"name\":\"query\",\"required\":true},{\"description\":\"What the user wants to do with the credential (login / curl / terraform / ...)\",\"name\":\"task\",\"required\":false}],\"description\":\"Find an Symaira Vault entry by query and suggest the right consumption tool (copy_to_clipboard, autotype, execute_with_secret) based on the user's stated task.\",\"name\":\"find-and-use\"},{\"arguments\":[{\"description\":\"Vault entry path to share\",\"name\":\"path\",\"required\":true},{\"description\":\"Name of the receiving agent profile\",\"name\":\"to_agent\",\"required\":true},{\"description\":\"Time-to-live for the grant, default '1h'\",\"name\":\"ttl\",\"required\":false},{\"description\":\"Optional single field to share instead of the whole entry\",\"name\":\"secret_field\",\"required\":false}],\"description\":\"Create a share grant for another agent and explain the human-approval flow.\",\"name\":\"share-credential\"}]}}\n"
+      }
+    },
+    {
+      "name": "duplicate_content_length_rejected_by_go_parser",
+      "go_authenticated": false,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "authenticated": false,
+        "body": "",
+        "duplicate_content_length": true
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "Content-Length": "-1",
+          "Content-Type": "text/plain; charset=utf-8"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "400 Bad Request"
+      }
+    },
+    {
+      "name": "http_10_initialize_accepted",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":19,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"1\"}}}",
+        "http_version": "HTTP/1.0"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1084",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":19,\"result\":{\"capabilities\":{\"tools\":{},\"prompts\":{}},\"serverInfo\":{\"name\":\"symaira\",\"version\":\"1.0.0\"},\"protocolVersion\":\"2025-11-25\",\"instructions\":\"SymVault redacts secret values by default: get_entry and get_entry_value return a reference (a \\\"handle\\\", e.g. op://path/field) instead of the plaintext, plus a per-field \\\"usage\\\" hint. Do not try to resolve that reference yourself — you are not meant to see the value.\\n\\nTo consume a secret without seeing it:\\n  - run_command / execute_with_secret: pass \\\"path.field\\\" (not the op:// handle) as an env map value, e.g. {\\\"env\\\": {\\\"GH_TOKEN\\\": \\\"github.token\\\"}}. SymVault resolves and injects it; only the child process sees the value.\\n  - copy_to_clipboard / autotype: for interactive, human-facing use.\\n  - request_credential: ask the user to supply or confirm a credential directly.\\n\\nIf a tool call is denied (run_denied / not in allowed_tools), the error names the exact profile fix — read it before giving up. See docs/agent-integration.md for the full recipe and a runner-profile example.\"}}\n"
+      }
+    },
+    {
+      "name": "oversized_request_line_reaches_handler",
+      "go_authenticated": true,
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "host": "127.0.0.1",
+        "origin": "http://127.0.0.1",
+        "content_type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "protocol_version": "2025-11-25",
+        "agent": "default",
+        "token_name": "health",
+        "authenticated": true,
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":20,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"1\"}}}",
+        "request_line_repeat": 16384
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Length": "1084",
+          "Content-Type": "application/json"
+        },
+        "absent_headers": [
+          "MCP-Protocol-Version"
+        ],
+        "body": "{\"jsonrpc\":\"2.0\",\"id\":20,\"result\":{\"capabilities\":{\"tools\":{},\"prompts\":{}},\"serverInfo\":{\"name\":\"symaira\",\"version\":\"1.0.0\"},\"protocolVersion\":\"2025-11-25\",\"instructions\":\"SymVault redacts secret values by default: get_entry and get_entry_value return a reference (a \\\"handle\\\", e.g. op://path/field) instead of the plaintext, plus a per-field \\\"usage\\\" hint. Do not try to resolve that reference yourself — you are not meant to see the value.\\n\\nTo consume a secret without seeing it:\\n  - run_command / execute_with_secret: pass \\\"path.field\\\" (not the op:// handle) as an env map value, e.g. {\\\"env\\\": {\\\"GH_TOKEN\\\": \\\"github.token\\\"}}. SymVault resolves and injects it; only the child process sees the value.\\n  - copy_to_clipboard / autotype: for interactive, human-facing use.\\n  - request_credential: ask the user to supply or confirm a credential directly.\\n\\nIf a tool call is denied (run_denied / not in allowed_tools), the error names the exact profile fix — read it before giving up. See docs/agent-integration.md for the full recipe and a runner-profile example.\"}}\n"
+      }
+    }
+  ]
+}

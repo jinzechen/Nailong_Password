@@ -1,0 +1,58 @@
+[package]
+name = "symvault-platform"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+# Scripted platform doubles for the gate tests (design §10.1 row S4). Never
+# enabled in a release build: slice S4 adds the `compile_error!` that makes
+# `cargo build --release --features approver-test-double` fail (design §8.2
+# item 1) and the `approver-test-double-marker` string probe.
+approver-test-double = []
+# Type-checks the iOS presence shim (design §7.5.2a) on a non-iOS host: it
+# compiles the same module for the macOS target so the Objective-C message sends
+# are type-checked without an iOS toolchain. Framework link attributes stay
+# iOS-only, and the platform predicates still answer by `target_os`, so enabling
+# this changes no behaviour. `make ios-shim-check` runs it.
+ios-shim-check = []
+
+[dependencies]
+serde_json.workspace = true
+base64 = "=0.23.1"
+symvault-core.workspace = true
+zeroize = { version = "=1.9.2", features = ["alloc"] }
+
+# macOS uses the Go-compatible security helper instead of the keyring crates
+# (os_keyring.rs), so only the other unix targets need them.
+[target.'cfg(any(target_os = "linux", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd"))'.dependencies]
+keyring = { version = "=4.2.0", default-features = false, features = ["v1"] }
+keyring-core = "=1.1.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = { version = "=3.7.0", default-features = false, features = ["OSX_10_15"] }
+# LocalAuthentication through the Objective-C runtime (native Touch ID prompt
+# attributed to the signed binary). Both already ship via ctrlc -> dispatch2.
+objc2 = "=0.6.5"
+block2 = "=0.6.2"
+
+# The same two crates carry the iOS presence shim (design §7.5.2a).
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "=0.6.5"
+block2 = "=0.6.2"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "=1.1.6", features = ["fs", "process", "termios"] }
+signal-hook = "=0.4.6"
+
+[dev-dependencies]
+serde.workspace = true
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true

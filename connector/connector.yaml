@@ -1,0 +1,6 @@
+id: "custom.nailong-password"
+title: "Nailong Password（奶龙密码）"
+description: "Local Nailong Password vault (Symaira Vault fork) through a reveal-refusing MCP wrapper: metadata and secure intake only, never plaintext values."
+include_in_prompt: true
+require_auth: false
+aliases: ["nailong-password", "奶龙密码", "symvault"]

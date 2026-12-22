@@ -1,0 +1,59 @@
+{
+  "oracle": {
+    "source_files": [
+      "cmd/admin/update.go",
+      "internal/update/checker.go",
+      "internal/update/checker_test.go",
+      "go.mod",
+      "go.sum"
+    ],
+    "source_digest": "5ad4cafa9bbe350c0ee4d270075b41058aaa4ef86345a00884a6a5fb9be6bc26",
+    "corekit_pin": "github.com/danieljustus/symaira-corekit v0.18.2",
+    "go_tests": [
+      "TestCheckerReportsAvailableUpdate",
+      "TestCheckerReportsUpToDate",
+      "TestCheckerFiltersHistoricalVersions",
+      "TestCheckerForceBypassesCache",
+      "TestCheckerRejectsDraftRelease",
+      "TestCheckerRejectsPrerelease",
+      "TestCheckerReturnsHTTPError",
+      "TestCheckerReturnsDecodeError"
+    ],
+    "commit": "58d978bb53a1dc6257b3a0e3154f7bd29fdd3fd9",
+    "go_version": "go1.26.6",
+    "generator_files": [
+      "scripts/rust-port/refresh-update-fixtures.py"
+    ],
+    "generator_digest": "042a20f44f6b88120cc2b1ceee64700b16c39ff989e4f4f674714c5891bfdf54",
+    "generated_on": "darwin",
+    "captured": "2026-10-28",
+    "source_pin_digest": "4e54346eb7f33f5a06b6408e747ae55269dffca3e37ff07c3b61673acacb5e2c",
+    "corekit_sum": "h1:Nl05PxfSrYJ5njEbdmqFHSQRtKlK6aj8HsOJReC15dY="
+  },
+  "cases": [
+    {
+      "current": "1.0.0",
+      "id": "newer-release",
+      "latest": "1.2.0",
+      "release_url": "https://example.com/v1.2.0",
+      "response": "{\"tag_name\":\"v1.2.0\",\"html_url\":\"https://example.com/v1.2.0\",\"body\":\"Release notes\"}",
+      "update_available": true
+    },
+    {
+      "current": "1.2.0",
+      "id": "same-version",
+      "latest": "1.2.0",
+      "release_url": "",
+      "response": "{\"tag_name\":\"v1.2.0\",\"html_url\":\"https://example.com/v1.2.0\"}",
+      "update_available": false
+    },
+    {
+      "current": "0.4.0",
+      "id": "historical-line-is-filtered",
+      "latest": "0.4.0",
+      "release_url": "",
+      "response": "{\"tag_name\":\"v4.0.0\",\"html_url\":\"https://example.com/v4.0.0\"}",
+      "update_available": false
+    }
+  ]
+}

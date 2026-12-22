@@ -1,0 +1,61 @@
+[package]
+name = "symvault-ffi"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Narrow C ABI that replaces the gomobile pkg/mobilebind bridge (FFI-001)"
+
+[lib]
+# staticlib feeds the XCFramework; rlib lets Rust tests call the same code.
+crate-type = ["staticlib", "rlib"]
+
+[features]
+# Scripted hosts and presence approvers for the ABI v2 regression tests
+# (design §10.1 row S6b). A release build that enables it must fail to compile:
+# see the `compile_error!` in `src/lib.rs` (design §8.2 items 3-4).
+approver-test-double = ["symvault-platform/approver-test-double"]
+
+[dependencies]
+symvault-core.workspace = true
+# The iOS presence backend, the thread guard and the application-state seams F23
+# needs (design §7.5.2a). The crate itself has no other platform-only code.
+symvault-platform = { path = "../symvault-platform", version = "=0.0.0" }
+symvault-crypto = { path = "../symvault-crypto", version = "=0.0.0" }
+symvault-gojson = { path = "../symvault-gojson", version = "=0.0.0" }
+symvault-store = { path = "../symvault-store", version = "=0.0.0" }
+# Decision A: every vault-touching FFI export shares the recovery-first
+# preflight. No-op on Linux and frozen fixture backends.
+symvault-hk = { path = "../symvault-hk", version = "=0.0.0" }
+# D1 data-safety gate: the pre-mutation backup guard lives in symvault-sync.
+symvault-sync = { path = "../symvault-sync", version = "=0.0.0" }
+# Diagnostics only: the Go bridge surfaces age's exact error texts, and the
+# shared crypto crate deliberately collapses them into failure classes. This is
+# the same exact pin symvault-crypto uses. It only parses X25519 identities,
+# which age 0.13 gates behind `legacy-decrypt`.
+age = { version = "=0.13.0", default-features = false, features = ["legacy-decrypt"] }
+serde.workspace = true
+serde_json.workspace = true
+zeroize = { version = "=1.9.2", features = ["alloc"] }
+
+[dev-dependencies]
+# Fixture-only access to the HK3 cutover seal capability (HK4 I5).
+symvault-core = { workspace = true, features = ["cutover"] }
+# Fixtures mark their throw-away vaults as Rust-created (test-only helper).
+symvault-store = { path = "../symvault-store", version = "=0.0.0", features = ["test-support"] }
+# The observer-installation counters of the production host path (T-I12's
+# registration evidence).
+symvault-platform = { path = "../symvault-platform", version = "=0.0.0" }
+# Issue #1689: the C-ABI tests inject the in-memory legacy store and the
+# migration fault seam, which a release build does not compile.
+symvault-hk = { path = "../symvault-hk", version = "=0.0.0", features = ["hk-test-hooks"] }
+base64 = "=0.23.1"
+sha2 = "=0.11.3"
+tempfile = "=3.27.0"
+# Reads cargo's `--message-format json` artifact messages in the C ABI check.
+serde_json.workspace = true
+
+[lints]
+workspace = true

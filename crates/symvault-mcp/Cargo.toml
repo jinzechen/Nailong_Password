@@ -1,0 +1,56 @@
+[package]
+name = "symvault-mcp"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+# Scripted approval doubles for the gate tests (design §8.2 items 1–3). A
+# release build that enables this feature must fail to compile; the guard lives
+# in `symvault-platform` and in this crate's `main.rs`/`lib.rs`.
+approver-test-double = ["symvault-platform/approver-test-double"]
+
+[dependencies]
+base64 = "=0.23.1"
+getrandom = "=0.4.4"
+hmac = "=0.13.0"
+http = "=1.6.0"
+hickory-resolver = { version = "=0.26.4", default-features = false, features = ["system-config", "tokio"] }
+sha2 = "=0.11.3"
+serde.workspace = true
+symvault-gojson = { path = "../symvault-gojson", version = "=0.0.0" }
+serde_json = { workspace = true, features = ["raw_value"] }
+serde_yaml_ng = "=0.10.0"
+reqwest.workspace = true
+rustls = { version = "=0.23.48", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
+rcgen = "=0.14.12"
+zeroize = { version = "=1.9.2", features = ["alloc"] }
+tokio = { version = "=1.54.1", features = ["rt", "time"] }
+# Go 1.26 selects Unicode 15 tables; ICU 2.3 normalizes newer codepoints differently.
+unicode-normalization = "=0.1.22"
+symvault-core = { path = "../symvault-core", version = "=0.0.0" }
+# One DP gate-key custody for CLI, MCP and helper (HK2b N-5/N-6).
+symvault-hk = { path = "../symvault-hk", version = "=0.0.0" }
+symvault-crypto = { path = "../symvault-crypto", version = "=0.0.0" }
+symvault-store = { path = "../symvault-store", version = "=0.0.0" }
+symvault-platform = { path = "../symvault-platform", version = "=0.0.0" }
+symvault-sync = { path = "../symvault-sync", version = "=0.0.0" }
+time = { version = "=0.3.55", features = ["formatting"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "=0.2.191"
+
+[dev-dependencies]
+# Fixture-only access to the HK3 cutover seal capability (HK4 I5).
+symvault-core = { workspace = true, features = ["cutover"] }
+# Fixtures mark their throw-away vaults as Rust-created (test-only helper).
+symvault-store = { path = "../symvault-store", version = "=0.0.0", features = ["test-support"] }
+hex = "=0.4.3"
+sha2 = "=0.11.3"
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true

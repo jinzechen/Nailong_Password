@@ -1,0 +1,65 @@
+.nh
+.TH "SYMVAULT" "1" "Sep 2026" "Symaira Vault" "Symaira Vault Manual"
+
+.SH NAME
+symvault-audit-rotate-key - Rotate the audit log HMAC key
+
+
+.SH SYNOPSIS
+\fBsymvault audit rotate-key [flags]\fP
+
+
+.SH DESCRIPTION
+Generate a new HMAC key for audit log integrity and archive the current key.
+
+.PP
+The old key is archived to a file named after its fingerprint
+(audit-hmac-key.rotated.) in the vault directory. A new audit
+log file is started with the new key.
+
+.PP
+If no HMAC key exists yet, a new key is created instead (bootstrap): nothing
+is archived and the command reports that it bootstrapped rather than
+rotated.
+
+
+.SH OPTIONS
+\fB-h\fP, \fB--help\fP[=false]
+	help for rotate-key
+
+
+.SH OPTIONS INHERITED FROM PARENT COMMANDS
+\fB--color\fP="auto"
+	When to emit ANSI color: auto, always, never
+
+.PP
+\fB--json\fP[=false]
+	Output format shorthand for --output json; overrides --output when both are specified
+
+.PP
+\fB--no-pipe-warning\fP[=false]
+	suppress 'reading from non-TTY' warning when piping secrets
+
+.PP
+\fB--output\fP="text"
+	Output format (text, json, yaml)
+
+.PP
+\fB--profile\fP=""
+	use a named vault profile
+
+.PP
+\fB--quiet\fP[=false]
+	suppress non-error output
+
+.PP
+\fB--theme\fP=""
+	Color preset: default, highcontrast, colorblind (or SYMVAULT_THEME)
+
+.PP
+\fB--vault\fP="~/.symvault"
+	path to the password vault
+
+
+.SH SEE ALSO
+\fBsymvault-audit(1)\fP

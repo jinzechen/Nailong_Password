@@ -1,0 +1,1723 @@
+{
+  "source_commit": "c069d3f2b17d704525cedc1bd42840cc6a3e9896",
+  "satellites": {
+    "head": {
+      "file": "rust-http-head.yml",
+      "label": "HTTP HEAD",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-head.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_head_contract.py",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0021-http-head-responses-and-consent.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-head-tests.txt 2>&1 || { cat target/native-head-tests.txt; exit 1; }\ncat target/native-head-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-head-tests.txt browser_consent_page_names_the_flow_and_cannot_approve --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_head_contract.py --rust \"$rust_cli\" --receipt target/native-http-head.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-head.json --profile http-head\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_process_contract.py --rust \"$rust_cli\" --receipt target/native-head-http-process.json\npython3 scripts/rust-port/http_oauth_contract.py --rust \"$rust_cli\" --receipt target/native-head-http-oauth.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-head-http-process.json --profile http-process\npython3 scripts/rust-port/gate_area_check.py receipt target/native-head-http-oauth.json --profile http-oauth\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-head-tests.txt 2>&1 || { cat target/native-head-tests.txt; exit 1; }\ncat target/native-head-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-head-tests.txt browser_consent_page_names_the_flow_and_cannot_approve --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual native HEAD and persistent response boundaries",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_head_contract.py --rust \"$rust_cli\" --receipt target/native-http-head.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-head.json --profile http-head\n"
+        },
+        {
+          "name": "Preserve strict HTTP and actual OAuth corpora",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_process_contract.py --rust \"$rust_cli\" --receipt target/native-head-http-process.json\npython3 scripts/rust-port/http_oauth_contract.py --rust \"$rust_cli\" --receipt target/native-head-http-oauth.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-head-http-process.json --profile http-process\npython3 scripts/rust-port/gate_area_check.py receipt target/native-head-http-oauth.json --profile http-oauth\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-head-${{ matrix.os }}",
+            "path": "target/native-http-head.json\ntarget/native-head-http-process.json\ntarget/native-head-http-oauth.json\ntarget/native-head-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          },
+          "run": null
+        }
+      ]
+    },
+    "origin": {
+      "file": "rust-http-origin.yml",
+      "label": "HTTP Host/Origin",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-origin.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_head_contract.py",
+        "scripts/rust-port/http_origin_contract.py",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0022-http-origin-authority-validation.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-origin-tests.txt 2>&1 || { cat target/native-origin-tests.txt; exit 1; }\ncat target/native-origin-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-origin-tests.txt loopback_listener_rejects_foreign_origin_before_authentication --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_origin_contract.py --rust \"$rust_cli\" --receipt target/native-http-origin.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-origin.json --profile http-origin\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-origin-tests.txt 2>&1 || { cat target/native-origin-tests.txt; exit 1; }\ncat target/native-origin-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-origin-tests.txt loopback_listener_rejects_foreign_origin_before_authentication --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual native Host Origin and authenticated recovery controls",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_origin_contract.py --rust \"$rust_cli\" --receipt target/native-http-origin.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-origin.json --profile http-origin\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-origin-${{ matrix.os }}",
+            "path": "target/native-http-origin.json\ntarget/native-origin-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          },
+          "run": null
+        }
+      ]
+    },
+    "oauth": {
+      "file": "rust-http-oauth.yml",
+      "label": "HTTP OAuth",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-oauth.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0019-oauth-consent-binding-and-token-lifetimes.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-core -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-core --all-targets --locked > target/native-oauth-config-tests.txt 2>&1 || { cat target/native-oauth-config-tests.txt; exit 1; }\ncat target/native-oauth-config-tests.txt\ncargo test -p symvault-mcp --all-targets --locked > target/native-oauth-tests.txt 2>&1 || { cat target/native-oauth-tests.txt; exit 1; }\ncat target/native-oauth-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-oauth-config-tests.txt mcp_tls_settings_survive_config_roundtrip\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-oauth-tests.txt consent_pkce_access_and_refresh_are_connected_and_single_use --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/test_http_oauth_contract.py\npython3 scripts/rust-port/http_oauth_contract.py --rust \"$rust_cli\" --receipt target/native-http-oauth.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-oauth.json --profile http-oauth\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_process_contract.py --rust \"$rust_cli\" --receipt target/native-http-process.json\npython3 - <<'PY'\nimport json\nfrom pathlib import Path\nr=json.loads(Path('target/native-http-process.json').read_bytes())\nassert r['passed'] and r['candidate_worktree_clean'] and not r['differences']\nassert len(r['go'])==len(r['rust'])==65 and len(r['declared_differences'])==4\nPY\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning config runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-core -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-core --all-targets --locked > target/native-oauth-config-tests.txt 2>&1 || { cat target/native-oauth-config-tests.txt; exit 1; }\ncat target/native-oauth-config-tests.txt\ncargo test -p symvault-mcp --all-targets --locked > target/native-oauth-tests.txt 2>&1 || { cat target/native-oauth-tests.txt; exit 1; }\ncat target/native-oauth-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-oauth-config-tests.txt mcp_tls_settings_survive_config_roundtrip\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-oauth-tests.txt consent_pkce_access_and_refresh_are_connected_and_single_use --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual native consent PKCE rotation expiry and restart",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/test_http_oauth_contract.py\npython3 scripts/rust-port/http_oauth_contract.py --rust \"$rust_cli\" --receipt target/native-http-oauth.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-oauth.json --profile http-oauth\n"
+        },
+        {
+          "name": "Preserve original strict HTTP corpus",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_process_contract.py --rust \"$rust_cli\" --receipt target/native-http-process.json\npython3 - <<'PY'\nimport json\nfrom pathlib import Path\nr=json.loads(Path('target/native-http-process.json').read_bytes())\nassert r['passed'] and r['candidate_worktree_clean'] and not r['differences']\nassert len(r['go'])==len(r['rust'])==65 and len(r['declared_differences'])==4\nPY\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-oauth-${{ matrix.os }}",
+            "path": "target/native-http-oauth.json\ntarget/native-http-process.json\ntarget/native-oauth-tests.txt\ntarget/native-oauth-config-tests.txt\ntarget/native-oracle-process-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          },
+          "run": null
+        }
+      ]
+    },
+    "deadline": {
+      "file": "rust-http-read-deadlines.yml",
+      "label": "HTTP absolute read deadlines",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-read-deadlines.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_head_contract.py",
+        "scripts/rust-port/http_framing_contract.py",
+        "scripts/rust-port/http_slow_peer_contract.py",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0024-absolute-http-input-read-deadlines.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-deadline-tests.txt 2>&1 || { cat target/native-deadline-tests.txt; exit 1; }\ncat target/native-deadline-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-deadline-tests.txt keep_alive_idle_timeout_matches_go_source_and_closes_socket --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_slow_peer_contract.py --rust \"$rust_cli\" --receipt target/native-http-read-deadlines.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-read-deadlines.json --profile http-read-deadlines\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-deadline-tests.txt 2>&1 || { cat target/native-deadline-tests.txt; exit 1; }\ncat target/native-deadline-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-deadline-tests.txt keep_alive_idle_timeout_matches_go_source_and_closes_socket --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual native progressing input deadlines and idle reuse",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_slow_peer_contract.py --rust \"$rust_cli\" --receipt target/native-http-read-deadlines.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-read-deadlines.json --profile http-read-deadlines\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-read-deadlines-${{ matrix.os }}",
+            "path": "target/native-http-read-deadlines.json\ntarget/native-deadline-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          },
+          "run": null
+        }
+      ]
+    },
+    "timeout": {
+      "file": "rust-http-timeouts.yml",
+      "label": "HTTP configured deadlines",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-timeouts.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_head_contract.py",
+        "scripts/rust-port/http_framing_contract.py",
+        "scripts/rust-port/http_slow_peer_contract.py",
+        "scripts/rust-port/http_timeout_contract.py",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0026-http-transport-timeout-options.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-core --all-targets --locked > target/native-timeout-core-tests.txt 2>&1 || { cat target/native-timeout-core-tests.txt; exit 1; }\ncat target/native-timeout-core-tests.txt\ncargo test -p symvault-mcp --all-targets --locked > target/native-timeout-tests.txt 2>&1 || { cat target/native-timeout-tests.txt; exit 1; }\ncat target/native-timeout-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-timeout-tests.txt keep_alive_idle_timeout_matches_go_source_and_closes_socket --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-timeout-core-tests.txt --results-ok\ncargo test -p symvault-cli --bin symvault --locked mcp_commands::tests > target/native-timeout-cli-owner.txt 2>&1 || { cat target/native-timeout-cli-owner.txt; exit 1; }\ncat target/native-timeout-cli-owner.txt\npython3 - <<'OWNER'\nimport re\nfrom pathlib import Path\ntext=Path('target/native-timeout-cli-owner.txt').read_text()\nrows=re.findall(r'test result: ok\\. (\\d+) passed; 0 failed; (\\d+) ignored',text)\nassert rows and sum(int(n) for n,_ in rows)>0 and all(int(i)==0 for _,i in rows)\nOWNER\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_timeout_contract.py --rust \"$rust_cli\" --receipt target/native-http-timeouts.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-timeouts.json --profile http-timeouts\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-core --all-targets --locked > target/native-timeout-core-tests.txt 2>&1 || { cat target/native-timeout-core-tests.txt; exit 1; }\ncat target/native-timeout-core-tests.txt\ncargo test -p symvault-mcp --all-targets --locked > target/native-timeout-tests.txt 2>&1 || { cat target/native-timeout-tests.txt; exit 1; }\ncat target/native-timeout-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-timeout-tests.txt keep_alive_idle_timeout_matches_go_source_and_closes_socket --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-timeout-core-tests.txt --results-ok\ncargo test -p symvault-cli --bin symvault --locked mcp_commands::tests > target/native-timeout-cli-owner.txt 2>&1 || { cat target/native-timeout-cli-owner.txt; exit 1; }\ncat target/native-timeout-cli-owner.txt\npython3 - <<'OWNER'\nimport re\nfrom pathlib import Path\ntext=Path('target/native-timeout-cli-owner.txt').read_text()\nrows=re.findall(r'test result: ok\\. (\\d+) passed; 0 failed; (\\d+) ignored',text)\nassert rows and sum(int(n) for n,_ in rows)>0 and all(int(i)==0 for _,i in rows)\nOWNER\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual native configured read deadlines and default fallbacks",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_timeout_contract.py --rust \"$rust_cli\" --receipt target/native-http-timeouts.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-timeouts.json --profile http-timeouts\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-timeouts-${{ matrix.os }}",
+            "path": "target/native-http-timeouts.json\ntarget/native-timeout-tests.txt\ntarget/native-timeout-core-tests.txt\ntarget/native-timeout-cli-owner.txt\n",
+            "if-no-files-found": "error"
+          },
+          "run": null
+        }
+      ]
+    },
+    "write": {
+      "file": "rust-http-write.yml",
+      "label": "HTTP absolute write deadlines",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-write.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_head_contract.py",
+        "scripts/rust-port/http_framing_contract.py",
+        "scripts/rust-port/http_slow_peer_contract.py",
+        "scripts/rust-port/http_timeout_contract.py",
+        "scripts/rust-port/http_tls_contract.py",
+        "scripts/rust-port/http_tls_identity.go.txt",
+        "scripts/rust-port/http_write_contract.py",
+        "scripts/rust-port/http_write_mutation.py",
+        "scripts/rust-port/test_http_write_contract.py",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0027-absolute-http-write-deadlines.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\npython3 scripts/rust-port/test_http_write_contract.py\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-write-tests.txt 2>&1 || { cat target/native-write-tests.txt; exit 1; }\ncat target/native-write-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-write-tests.txt keep_alive_idle_timeout_matches_go_source_and_closes_socket --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --bin symvault --locked mcp_commands::tests > target/native-write-cli-owner.txt 2>&1 || { cat target/native-write-cli-owner.txt; exit 1; }\ncat target/native-write-cli-owner.txt\npython3 - <<'OWNER'\nimport re\nfrom pathlib import Path\ntext=Path('target/native-write-cli-owner.txt').read_text()\nrows=re.findall(r'test result: ok\\. (\\d+) passed; 0 failed; (\\d+) ignored',text)\nassert rows and sum(int(n) for n,_ in rows)>0 and all(int(i)==0 for _,i in rows)\nOWNER\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 -B scripts/rust-port/http_write_contract.py --rust \"$rust_cli\" --receipt target/native-tls-output.json --tls-output-probe-only\npython3 -B scripts/rust-port/http_write_mutation.py --rust \"$rust_cli\" --receipt target/native-tls-output-mutation.json\ngit diff --exit-code -- crates/symvault-mcp/src/http.rs\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_write_contract.py --rust \"$rust_cli\" --receipt target/native-http-write.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-write.json --profile http-write\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\npython3 scripts/rust-port/test_http_write_contract.py\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-write-tests.txt 2>&1 || { cat target/native-write-tests.txt; exit 1; }\ncat target/native-write-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-write-tests.txt keep_alive_idle_timeout_matches_go_source_and_closes_socket --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --bin symvault --locked mcp_commands::tests > target/native-write-cli-owner.txt 2>&1 || { cat target/native-write-cli-owner.txt; exit 1; }\ncat target/native-write-cli-owner.txt\npython3 - <<'OWNER'\nimport re\nfrom pathlib import Path\ntext=Path('target/native-write-cli-owner.txt').read_text()\nrows=re.findall(r'test result: ok\\. (\\d+) passed; 0 failed; (\\d+) ignored',text)\nassert rows and sum(int(n) for n,_ in rows)>0 and all(int(i)==0 for _,i in rows)\nOWNER\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Verify actual TLS backpressure and reject a disabled deadline",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 -B scripts/rust-port/http_write_contract.py --rust \"$rust_cli\" --receipt target/native-tls-output.json --tls-output-probe-only\npython3 -B scripts/rust-port/http_write_mutation.py --rust \"$rust_cli\" --receipt target/native-tls-output-mutation.json\ngit diff --exit-code -- crates/symvault-mcp/src/http.rs\n"
+        },
+        {
+          "name": "Execute actual native absolute writes and separate TLS admission",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_write_contract.py --rust \"$rust_cli\" --receipt target/native-http-write.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-write.json --profile http-write\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-write-${{ matrix.os }}",
+            "path": "target/native-http-write.json\ntarget/native-tls-output.json\ntarget/native-tls-output-mutation.json\ntarget/native-tls-output-mutation.mutant.json\ntarget/native-write-tests.txt\ntarget/native-write-cli-owner.txt\ntarget/native-oracle-process-tests.txt\n",
+            "if-no-files-found": "error"
+          },
+          "run": null
+        }
+      ]
+    },
+    "framing": {
+      "file": "rust-http-framing.yml",
+      "label": "HTTP request framing",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-framing.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_head_contract.py",
+        "scripts/rust-port/http_framing_contract.py",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0023-bounded-chunked-request-framing.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-framing-tests.txt 2>&1 || { cat target/native-framing-tests.txt; exit 1; }\ncat target/native-framing-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-framing-tests.txt loopback_listener_rejects_foreign_origin_before_authentication --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_framing_contract.py --rust \"$rust_cli\" --receipt target/native-http-framing.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-framing.json --profile http-framing\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-framing-tests.txt 2>&1 || { cat target/native-framing-tests.txt; exit 1; }\ncat target/native-framing-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-framing-tests.txt loopback_listener_rejects_foreign_origin_before_authentication --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual native request chunks limits trailers and persistent framing",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_framing_contract.py --rust \"$rust_cli\" --receipt target/native-http-framing.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-framing.json --profile http-framing\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-framing-${{ matrix.os }}",
+            "path": "target/native-http-framing.json\ntarget/native-framing-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          },
+          "run": null
+        }
+      ]
+    },
+    "tls": {
+      "file": "rust-http-tls.yml",
+      "label": "HTTP live TLS/mTLS",
+      "pull_request_paths": [
+        ".github/workflows/rust-http-tls.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-mcp/**",
+        "crates/symvault-core/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/http_head_contract.py",
+        "scripts/rust-port/http_framing_contract.py",
+        "scripts/rust-port/http_origin_contract.py",
+        "scripts/rust-port/http_tls*",
+        "scripts/rust-port/http_oauth*",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/mcp_process_contract.py",
+        "docs/adr/0025-live-tls-and-client-identity-proof.md"
+      ],
+      "all_run_strings": [
+        "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n",
+        "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy",
+        "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-tls-tests.txt 2>&1 || { cat target/native-tls-tests.txt; exit 1; }\ncat target/native-tls-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-tls-tests.txt mtls_listener_requires_valid_client_certificate --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+        "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_tls_contract.py --rust \"$rust_cli\" --receipt target/native-http-tls.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-tls.json --profile http-tls\n"
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "if": null,
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          },
+          "run": null
+        },
+        {
+          "name": "Set up pinned Python",
+          "if": null,
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          },
+          "run": null
+        },
+        {
+          "name": "Install pinned Rust",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and CLI assembly",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-tls-tests.txt 2>&1 || { cat target/native-tls-tests.txt; exit 1; }\ncat target/native-tls-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-tls-tests.txt mtls_listener_requires_valid_client_certificate --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual native verified TLS and mTLS controls",
+          "if": null,
+          "uses": null,
+          "with": null,
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_tls_contract.py --rust \"$rust_cli\" --receipt target/native-http-tls.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-tls.json --profile http-tls\n"
+        },
+        {
+          "name": "Retain complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-tls-${{ matrix.os }}",
+            "path": "target/native-http-tls.json\ntarget/native-tls-tests.txt\n",
+            "if-no-files-found": "error"
+          },
+          "run": null
+        }
+      ]
+    },
+    "mcp_process": {
+      "file": "rust-mcp-process.yml",
+      "label": "MCP process",
+      "pull_request_paths": [
+        ".github/workflows/rust-mcp-process.yml",
+        "Makefile",
+        "crates/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".gitattributes",
+        "testdata/**",
+        "third_party/**",
+        "scripts/rust-port/mcp_process*",
+        "scripts/rust-port/mcp_oracle.py",
+        "scripts/rust-port/mcp_fixture_contract.py",
+        "scripts/rust-port/test_mcp_oracle.py",
+        "scripts/rust-port/fixtures/mcp-anomaly/**",
+        "docs/adr/0016-mcp-discovery-and-call-authorization.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "RUST_TEST_THREADS": "1",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "timeout_minutes_original": 40,
+      "file_sha256": "1162fac3a4c7c5ec5d38f02636e5b705438273a125ca79166e4aa8f9f83a1bea",
+      "group": "mcp",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Check narrow diagnostic and receipt evidence boundaries",
+          "run": "python3 scripts/rust-port/test_mcp_oracle.py\npython3 scripts/rust-port/test_mcp_process_contract.py\n"
+        },
+        {
+          "name": "Execute corrected approval generator on both references with race regressions",
+          "env": {
+            "SYMVAULT_TEST_KEYRING": "memory"
+          },
+          "run": "make mcp-ordered-fixtures-check"
+        },
+        {
+          "name": "Test the owning runtime and production CLI assembly",
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\n# Keep raw stderr separate from libtest's named verdicts.\nif cargo test -p symvault-mcp --all-targets --locked > target/native-mcp-tests.txt 2> target/native-mcp-tests.stderr.txt; then\n  cargo_test_status=0\nelse\n  cargo_test_status=$?\nfi\npython3 - <<'PY'\nimport sys\nfrom pathlib import Path\nsys.stdout.write(Path('target/native-mcp-tests.txt').read_text())\nsys.stderr.write(Path('target/native-mcp-tests.stderr.txt').read_text())\nPY\nif [[ \"$cargo_test_status\" -ne 0 ]]; then\n  exit \"$cargo_test_status\"\nfi\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-mcp-tests.txt tier_overrides_never_reach_handlers_or_storage explicit_operator_allowlist_restricts_discovery_and_direct_calls command_capability_denial_preserves_rpc_error_without_dispatch oversized_stdio_frame_is_drained_with_bounded_storage exact_frame_limit_is_accepted_and_next_request_recovers_after_oversize oversized_unterminated_fragment_keeps_the_eof_contract public_http_adapter_bounds_oversized_json_before_deserialization nonmcp_oversized_prefixes_preserve_accepted_main_wire_response oversized_body_errors_follow_admission_without_creating_sessions cancelled_stdio_answers_the_frame_it_was_blocked_on_then_stops stdio_cancelled_before_the_first_read_answers_nothing --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked api_template_fixture > target/native-mcp-cli-tests.txt 2> target/native-mcp-cli-tests.stderr\ncat target/native-mcp-cli-tests.txt\ncat target/native-mcp-cli-tests.stderr\npython3 - <<'PY'\nfrom pathlib import Path\ntext = Path('target/native-mcp-cli-tests.txt').read_text()\nassert 'test result: ok. 2 passed; 0 failed; 0 ignored;' in text\nfor case in ['cli_runtime_executes_source_bound_api_template_fixture', 'api_template_fixture_slow_setup_preserves_serving_budget']:\n    assert f'test {case} ... ok' in text\nPY\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Execute actual Go and Rust native profiles and hostile stdio",
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/mcp_process_contract.py --reference mcp-anomaly-ordered-v1 --rust \"$rust_cli\" --receipt target/native-mcp-process.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-mcp-process.json --profile mcp-process\n"
+        },
+        {
+          "name": "Upload complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "mcp-process-${{ matrix.os }}",
+            "path": "target/native-mcp-process.json\ntarget/native-mcp-tests.txt\ntarget/native-mcp-tests.stderr.txt\ntarget/native-mcp-cli-tests.txt\ntarget/native-mcp-cli-tests.stderr\ntarget/mcp-fixture-evidence/\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "mcp_http_process": {
+      "file": "rust-mcp-http-process.yml",
+      "label": "MCP HTTP process",
+      "pull_request_paths": [
+        ".github/workflows/rust-mcp-http-process.yml",
+        "crates/**",
+        "third_party/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".gitattributes",
+        "scripts/rust-port/http_process*",
+        "scripts/rust-port/test_http_process_contract.py",
+        "testdata/**",
+        "scripts/rust-port/mcp_process_contract.py",
+        "scripts/rust-port/mcp_oracle.py",
+        "docs/adr/0017-http-wire-contract-and-token-sessions.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "RUST_TEST_THREADS": "1",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "timeout_minutes_original": 40,
+      "file_sha256": "7e694a092ed47f211463dc6d9a3d1a6eae0c34dfa3f5074494f658f83f75ea8e",
+      "group": "mcp",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test owning runtime and production CLI assembly",
+          "run": "set -euo pipefail\ncargo fmt --all --check\npython3 scripts/rust-port/test_http_process_contract.py\ncargo clippy -p symvault-cli -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-http-tests.txt 2>&1 || { cat target/native-http-tests.txt; exit 1; }\ncat target/native-http-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-http-tests.txt http::tests::oversized_body_errors_follow_admission_without_creating_sessions http::tests::nonmcp_oversized_prefixes_preserve_accepted_main_wire_response http::tests::public_http_adapter_bounds_oversized_json_before_deserialization --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo test -p symvault-cli --test mcp_commands_contract --locked cli_runtime_executes_source_bound_api_template_fixture\ncargo build -p symvault-cli --bin symvault --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Observe actual native HTTP bytes and stalled clients",
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\npython3 scripts/rust-port/http_process_contract.py --rust \"$rust_cli\" --receipt target/native-http-process.json\npython3 scripts/rust-port/gate_area_check.py receipt target/native-http-process.json --profile http-process\n"
+        },
+        {
+          "name": "Upload complete actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "http-process-${{ matrix.os }}",
+            "path": "target/native-http-process.json\ntarget/native-http-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "broker_connect": {
+      "file": "rust-broker-connect.yml",
+      "label": "CONNECT",
+      "pull_request_paths": [
+        ".github/workflows/rust-broker-connect.yml",
+        "crates/symvault-mcp/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/connect_contract*",
+        "docs/adr/0014-connect-socket-and-relay-ownership.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "SYMVAULT_TEST_KEYRING": "memory",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "timeout_minutes_original": 30,
+      "file_sha256": "5f28e1a2aa9d13a6f252998e9b0518f71f5ddc978358a5151a764d9acb5dfb8c",
+      "group": "broker",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Execute four native socket regressions",
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --lib --locked broker::connect::tests:: > target/native-connect-tests.txt 2>&1 || { cat target/native-connect-tests.txt; exit 1; }\ncat target/native-connect-tests.txt\npython3 - <<'PY'\nfrom pathlib import Path\ntext = Path('target/native-connect-tests.txt').read_text()\nassert '4 passed; 0 failed; 0 ignored' in text\nfor case in ['accepted_socket_reset_preserves_delayed_payload', 'connect_passthrough_tunnels_only_allowlisted_loopback_hosts', 'stopping_joins_idle_relay_and_closes_upstream', 'private_and_unlisted_targets_do_not_connect_upstream']:\n    assert f'{case} ... ok' in text\nPY\ncargo build -p symvault-mcp --example connect_contract_probe --locked\n"
+        },
+        {
+          "name": "Execute actual native Go and Rust CONNECT transcripts",
+          "run": "set -euo pipefail\nrust_binary=target/debug/examples/connect_contract_probe\npython3 scripts/rust-port/connect_contract.py --rust \"$rust_binary\" --receipt native-connect.json\npython3 - <<'PY'\nimport json, subprocess\nfrom pathlib import Path\nreceipt = json.loads(Path('native-connect.json').read_bytes())\nassert receipt['passed'] and receipt['candidate_worktree_clean']\nassert receipt['candidate_commit'] == subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()\nassert receipt['native_os'] in {'Linux','Darwin'}\nfor implementation in ['go','rust']:\n    assert {row['case'] for row in receipt[implementation]} == {'ordinary','delayed','fragmented-binary'}\nPY\n"
+        },
+        {
+          "name": "Upload actual native evidence",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "broker-connect-${{ matrix.os }}",
+            "path": "native-connect.json\ntarget/native-connect-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "broker_egress": {
+      "file": "rust-broker-egress.yml",
+      "label": "Egress broker",
+      "pull_request_paths": [
+        ".github/workflows/rust-broker-egress.yml",
+        "crates/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".gitattributes",
+        "testdata/**",
+        "third_party/**",
+        "scripts/rust-port/egress_contract*",
+        "scripts/rust-port/http_tls_identity.go.txt",
+        "docs/adr/0015-egress-broker-runtime-boundaries.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "SYMVAULT_TEST_KEYRING": "memory",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "timeout_minutes_original": 40,
+      "file_sha256": "5fd45a0cd999a24f6d06f02c418aedd71c6cc7d2b6da0b2e5da5476166b24477",
+      "group": "broker",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout retained source and candidate",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Execute actual native TLS and lifetime regressions",
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-mcp -p symvault-core --all-targets --locked -- -D warnings\ncargo test -p symvault-core --test policy_contract --locked bounded_network_globs_match_captured_go_unicode_and_escape_cases\ncargo test -p symvault-mcp --test egress_broker --locked > target/native-egress-tests.txt 2>&1 || { cat target/native-egress-tests.txt; exit 1; }\ncat target/native-egress-tests.txt\npython3 - <<'PY'\nfrom pathlib import Path\ntext = Path('target/native-egress-tests.txt').read_text()\nassert '8 passed; 0 failed; 0 ignored' in text\nfor case in ['egress_preflight_denies_before_credential_read_or_upstream_contact', 'egress_decoded_path_acl_denies_before_entry_read_or_normalization', 'egress_verified_mitm_injects_and_masks_real_encrypted_credentials', 'egress_callback_error_joins_idle_clients_and_releases_listener', 'egress_stop_cancels_owned_upstream_request_without_waiting_for_network_timeout', 'egress_template_selection_limits_injection_to_the_named_templates', 'egress_template_selection_rejects_unknown_and_empty_names', 'egress_without_approval_does_not_contact_upstream_or_expose_a_canary']:\n    assert f'{case} ... ok' in text\nPY\ncargo build -p symvault-cli --bin symvault -p symvault-mcp --example egress_contract_probe --locked\n"
+        },
+        {
+          "name": "Execute actual native Go and Rust CLI and runtime cases",
+          "run": "set -euo pipefail\nrust_cli=target/debug/symvault\nrust_probe=target/debug/examples/egress_contract_probe\npython3 scripts/rust-port/egress_contract.py --rust-cli \"$rust_cli\" --rust-probe \"$rust_probe\" --receipt target/native-egress.json\npython3 - <<'PY'\nimport json, subprocess\nfrom pathlib import Path\nreceipt = json.loads(Path('target/native-egress.json').read_bytes())\nassert receipt['passed'] and receipt['candidate_worktree_clean'] and receipt['candidate_worktree_clean_at_end']\nassert not subprocess.check_output(['git','status','--porcelain=v1','--untracked-files=normal']).strip()\nassert receipt['candidate_commit'] == subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()\nassert receipt['native_os'] in {'Linux','Darwin'}\nruntime = {'tls-auth-bearer','tls-auth-basic','tls-auth-header','tls-auth-query_param','tls-auth-none','tls-all-substitution-surfaces','method-denied','endpoint-denied','encoded-endpoint-allowed','encoded-endpoint-denied','dot-segment-policy','unmatched-forwarded','unmatched-strict','passthrough-preserves-upstream-tls','untrusted-upstream-tls','template-port-binding','template-plaintext-binding','connect-inner-authority-binding','redirect-authority-binding'}\ncli = {'broker-missing-vault','broker-boolean-forms','run-broker-flags-reach-vault','run-broker-disabled','run-broker-public-env','run-broker-strict-passthrough','run-broker-child-error','run-broker-timeout','run-broker-explicit-env','run-broker-launch-error','standalone-broker','standalone-broker-flags','loopback-listener-policy','concurrent-broker-ca-isolation'}\nfor implementation in ['go','rust']:\n    assert runtime == {row['case'] for row in receipt[implementation]}\n    assert cli == {row['case'] for row in receipt[implementation+'_cli']}\nPY\n"
+        },
+        {
+          "name": "Upload source-bound actual evidence",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "egress-broker-${{ matrix.os }}",
+            "path": "target/native-egress.json\ntarget/native-egress-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "audit": {
+      "file": "rust-audit.yml",
+      "label": "Audit differential",
+      "pull_request_paths": [
+        ".github/workflows/rust-audit.yml",
+        ".github/workflows/ci.yml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "rust-toolchain.toml",
+        "Makefile",
+        "crates/symvault-store/Cargo.toml",
+        "crates/symvault-store/src/audit.rs",
+        "crates/symvault-store/tests/audit.rs",
+        "crates/symvault-store/examples/audit-emit.rs",
+        "testdata/port/audit/**",
+        "docs/rust-port/contract-matrix.md",
+        "docs/rust-port/work-items.json"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1"
+      },
+      "timeout_minutes_original": null,
+      "file_sha256": "f088e3878bf86f48de4c70936ffa56e2419d3f342a3f53ee492862819ea6d2ca",
+      "group": "rest",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout code",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 0
+          }
+        },
+        {
+          "name": "Install pinned Rust toolchain",
+          "shell": "bash",
+          "run": "rustup toolchain install 1.100.1 --profile minimal"
+        },
+        {
+          "name": "Verify toolchain identity",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$(rustc --version | awk '{print $2}')\" = \"1.100.1\"\n"
+        },
+        {
+          "name": "Run clean audit differential",
+          "shell": "bash",
+          "run": "set -euo pipefail\n# Replays the frozen Go fixture and the recorded Go verdict on the Rust-written\n# log (static attestation, Go is not re-run); no Go-produced output file exists.\nmake audit-differential\n"
+        }
+      ]
+    },
+    "api_transport": {
+      "file": "rust-api-transport.yml",
+      "label": "API transport",
+      "pull_request_paths": [
+        ".github/workflows/rust-api-transport.yml",
+        "crates/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".cargo/**",
+        "rust-toolchain.toml",
+        ".gitattributes",
+        "scripts/rust-port/api_transport*",
+        "scripts/rust-port/test_api_transport_contract.py",
+        "testdata/api-darwin-trust/**",
+        "docs/adr/0018-api-dns-pinning-and-request-cancellation.md",
+        "docs/adr/0028-owned-broker-dns-and-dial.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "RUST_TEST_THREADS": "1",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "timeout_minutes_original": 40,
+      "file_sha256": "7ddde2af3dda2be56c06842278254ac533455f31cb8eed6e314a437ee7490f7c",
+      "group": "rest",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Test actual DNS sockets TLS and request context",
+          "run": "set -euo pipefail\ncargo fmt --all --check\npython3 scripts/rust-port/test_api_transport_contract.py -v\ncargo clippy -p symvault-mcp --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-mcp --all-targets --locked > target/native-api-tests.txt 2>&1 || { cat target/native-api-tests.txt; exit 1; }\ncat target/native-api-tests.txt\npython3 scripts/rust-port/gate_area_check.py log-ok target/native-api-tests.txt actual_dns_accepts_public_answers_and_rejects_mixed_private_and_oversize cancelled_dns_releases_the_actual_owned_udp_socket cancelling_pending_api_headers_closes_upstream_and_joins progressing_api_body_still_reaches_absolute_deadline actual_dns_https_verifies_chain_hostname_and_redacts_positive_control protocol_context_cancels_actual_encrypted_api_request --sum-passed \"$(make -s print-AREA_MCP_TEST_COUNT)\"\ncargo build -p symvault-mcp --example api_transport_probe --locked\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Compare actual immutable Go and Rust encrypted API handlers",
+          "run": "set -euo pipefail\nrust_probe=target/debug/examples/api_transport_probe\npython3 scripts/rust-port/api_transport_contract.py --rust-probe \"$rust_probe\" --receipt native-api-transport.json\npython3 scripts/rust-port/gate_area_check.py receipt native-api-transport.json --profile api-transport\n"
+        },
+        {
+          "name": "Retain complete actual native evidence",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "api-transport-${{ matrix.os }}",
+            "path": "native-api-transport.json\ntarget/native-api-tests.txt\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "cli_artifacts": {
+      "file": "rust-cli-artifacts.yml",
+      "label": "CLI artifacts",
+      "pull_request_paths": [
+        ".github/workflows/rust-cli-artifacts.yml",
+        "crates/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".gitattributes",
+        "scripts/rust-port/cli_artifacts*",
+        "scripts/rust-port/test_cli_artifacts_contract.py",
+        "scripts/rust-port/manual_path*",
+        "testdata/**",
+        "third_party/**",
+        "docs/adr/0011-cli-artifacts-and-completion-protocol.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "SYMVAULT_TEST_KEYRING": "memory",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "HOMEBREW_NO_AUTO_UPDATE": "1"
+      },
+      "timeout_minutes_original": 35,
+      "file_sha256": "5dc4e573f257faac5fde8fb4c94c147b06871efe53edf6a06aca90860e3f365e",
+      "group": "rest",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install native Linux shells",
+          "if": "runner.os == 'Linux'",
+          "run": "sudo apt-get update && sudo apt-get install -y bash zsh fish"
+        },
+        {
+          "name": "Install native macOS shells",
+          "if": "runner.os == 'macOS'",
+          "run": "set -euo pipefail\nbrew install bash fish\nprintf 'CLI_ARTIFACTS_BASH=%s/bin/bash\\n' \"$(brew --prefix bash)\" >> \"$GITHUB_ENV\"\n"
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Check and exercise owning Rust implementation",
+          "run": "set -euo pipefail\ncargo fmt --all --check\nmkdir -p target\nmake port-fixtures-check\npython3 scripts/rust-port/manual_path_contract_test.py\npython3 scripts/rust-port/test_cli_artifacts_contract.py\ncargo clippy -p symvault-cli --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-cli --locked --bin symvault actual_go_protocol_queries_replay_through_real_rust_sessions_and_store\ncargo test -p symvault-cli --locked --test completions --test cli_generate_manpages --test cli_help --test cli_help_subcommand --test cli_update_help --test cli_get_list_help_differential --test cli_dynamic_setup_help\ncargo build -p symvault-cli --locked\n"
+        },
+        {
+          "name": "Execute actual Go and Rust artifacts and native shells",
+          "run": "set -euo pipefail\nrust_binary=target/debug/symvault\npython3 scripts/rust-port/cli_artifacts_contract.py --rust \"$rust_binary\" --receipt native-cli-artifacts.json --captured-output native-cli-go-artifacts.json --require-native-shells\npython3 - <<'PY'\nimport json, subprocess\nfrom pathlib import Path\nreceipt = json.loads(Path('native-cli-artifacts.json').read_text())\nassert receipt['passed'] and receipt['candidate_worktree_clean']\nassert receipt['candidate_commit'] == subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()\nassert receipt['actual_counts'] == {'help_pages':140,'scripts':8,'manuals':119,'actual_cli_queries':503}\nassert len(receipt['go_protocol_observations']) == 537\nassert sum(row['name'].startswith('parser/') for row in receipt['go_protocol_observations']) == 82\nassert sum('-quoted-' in row['name'] for row in receipt['go_protocol_observations']) == 18\nexpected = {'bash','zsh','fish'}\nassert expected <= receipt['actual_shells'].keys()\nPY\n"
+        },
+        {
+          "name": "Upload actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "cli-artifacts-${{ matrix.os }}",
+            "path": "native-cli-artifacts.json\nnative-cli-go-artifacts.json\ntarget/cli-artifacts-captures/\ntarget/cli-artifacts-failures/\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "intake_cli": {
+      "file": "rust-intake-cli.yml",
+      "label": "Intake CLI",
+      "pull_request_paths": [
+        ".github/workflows/rust-intake-cli.yml",
+        "crates/symvault-cli/**",
+        "crates/symvault-sync/**",
+        "crates/symvault-store/**",
+        "crates/symvault-platform/**",
+        "Cargo.lock",
+        "scripts/rust-port/intake_watch_contract.py",
+        "docs/adr/0010-intake-polling-and-quarantine.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "SYMVAULT_TEST_KEYRING": "memory",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "timeout_minutes_original": 25,
+      "file_sha256": "96a9a1503a81fc5375919afcf711bb2367436b0900047157a8b290b206fde036",
+      "group": "rest",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Check and test owning adapters",
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli -p symvault-sync --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-sync --locked --test intake_spool_security --test intake_scan_summary --test intake_watcher_contract --test intake_run_loop\ncargo build -p symvault-cli --locked\n"
+        },
+        {
+          "name": "Execute actual Go and Rust CLI contracts",
+          "run": "set -euo pipefail\nrust_binary=target/debug/symvault\npython3 scripts/rust-port/intake_watch_contract.py --rust \"$rust_binary\" --receipt native-intake-cli.json\npython3 - <<'PY'\nimport json, subprocess\nfrom pathlib import Path\nreceipt = json.loads(Path('native-intake-cli.json').read_text())\nassert receipt['passed'] and receipt['candidate_worktree_clean']\nassert receipt['candidate_commit'] == subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()\nrequired = {'missing-directory', 'missing-argument', 'disable-absent', 'disable-present', 'json-staging', 'encrypted-batch', 'encrypted-batch-repeat', 'go-readback', 'interrupt', 'file-env', 'file-text', 'file-json', 'extension-not-type', 'attachment-empty', 'attachment-png', 'file-ocr', 'file-byte-limit', 'file-default-limits', 'invalid-interval', 'invalid-debounce', 'file-no-argument', 'file-unknown-flag', 'file-count-limit', 'file-bool-true', 'ordinary-encrypted-file', 'ordinary-encrypted-file-repeat'}\nrequired.add('terminate')\nfor implementation in ['go','rust']:\n    assert required <= {case['case'] for case in receipt[implementation]}\nPY\n"
+        },
+        {
+          "name": "Upload actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "intake-cli-${{ matrix.os }}",
+            "path": "native-intake-cli.json\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "serve_cli": {
+      "file": "rust-serve-cli.yml",
+      "label": "Serve CLI",
+      "pull_request_paths": [
+        ".github/workflows/rust-serve-cli.yml",
+        "crates/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".gitattributes",
+        "testdata/**",
+        "third_party/**",
+        "scripts/rust-port/serve_contract.py",
+        "docs/adr/0013-deprecated-serve-and-locked-stdio.md"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "SYMVAULT_TEST_KEYRING": "memory",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "timeout_minutes_original": 35,
+      "file_sha256": "83dcdba8cedb619b0cd6c4b0e6bf48f486f6435b89c504d161b0cfd4d1ecc1bc",
+      "group": "rest",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
+        },
+        {
+          "name": "Check and test shared dispatch and service adapters",
+          "run": "set -euo pipefail\ncargo fmt --all --check\ncargo clippy -p symvault-cli --all-targets --all-features --locked -- -D warnings\ncargo test -p symvault-cli --locked --test cli_agent_setup_serve_stubs\ncargo test -p symvault-cli --locked --test cli_mcp_http_flags\ncargo test -p symvault-cli --bin symvault --locked daemon_commands::tests::\ncargo build -p symvault-cli --locked\n"
+        },
+        {
+          "name": "Execute actual native Go and Rust contracts",
+          "run": "set -euo pipefail\nrust_binary=target/debug/symvault\npython3 scripts/rust-port/serve_contract.py --rust \"$rust_binary\" --receipt native-serve-cli.json\npython3 - <<'PY'\nimport json, subprocess\nfrom pathlib import Path\nreceipt = json.loads(Path('native-serve-cli.json').read_bytes())\nassert receipt['passed'] and receipt['candidate_worktree_clean']\nassert receipt['candidate_commit'] == subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()\nrequired = {'bare-uninitialized', 'quiet-uninitialized', 'arbitrary-arguments', 'stdio-agent-required', 'empty-bind', 'locked-http-rejected', 'signed-port-accepted', 'valued-bool', 'tls-flags-reach-vault', 'locked-stdio', 'locked-unknown-agent', 'locked-canonical', 'locked-gui-metadata', 'locked-without-opt-in', 'unlocked-stdio', 'unlocked-allow-locked', 'unlocked-canonical', 'unlocked-unknown-agent', 'service-status-absent', 'service-install', 'service-status-running', 'service-status-quiet', 'service-uninstall', 'service-status-removed', 'canonical-service-status'}\nrequired.add('service-helper-failure')\nrequired.update({'service-default-config', 'http-default-tls', 'http-custom-tls', 'http-client-ca'})\nfor implementation in ['go','rust']:\n    assert required == {case['case'] for case in receipt[implementation]}\nPY\n"
+        },
+        {
+          "name": "Upload actual native observations",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "serve-cli-${{ matrix.os }}",
+            "path": "native-serve-cli.json\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "kdf_policy": {
+      "file": "kdf-resource-policy.yml",
+      "label": "KDF policy",
+      "pull_request_paths": [
+        ".github/workflows/kdf-resource-policy.yml",
+        "crates/symvault-crypto/**",
+        "crates/symvault-cli/src/migrate_kdf_commands*",
+        "crates/symvault-cli/src/main.rs",
+        "crates/symvault-cli/tests/migrate_kdf_differential.rs",
+        "scripts/rust-port/*kdf*",
+        "scripts/rust-port/check_argon2_upstream.py",
+        "testdata/port/crypto/kdf-policy-v1.json",
+        "third_party/argon2/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        "Makefile"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1"
+      },
+      "timeout_minutes_original": 30,
+      "file_sha256": "40199e2ad9e16f879b0f183a3d71b9ecf431f97eef8bd87de38e7d12306ce679",
+      "group": "rest",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 0
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt"
+        },
+        {
+          "name": "Check frozen historical KDF envelope fixtures and retained dependency",
+          "run": "set -euo pipefail\npython3 scripts/rust-port/check_argon2_upstream.py\npython3 -B scripts/rust-port/fixtures_verify.py testdata/port/crypto/kdf-policy-v1.json\ncargo test --manifest-path third_party/argon2/Cargo.toml --all-features --locked\n"
+        },
+        {
+          "name": "Run policy, admission and migration checks",
+          "run": "set -euo pipefail\numask 0022\ncargo test -p symvault-crypto --all-features --locked\ncargo test -p symvault-cli --bin symvault --locked migrate_kdf_commands::tests | tee kdf-rust-migration.log\npython3 scripts/rust-port/gate_area_check.py log-ok kdf-rust-migration.log --exact-prefix \"migrate_kdf_commands::tests::\" policy_migration_retains_originals_and_rewrites_same_identity policy_migration_wrong_passphrase_and_old_backup_do_not_mutate_files policy_migration_restores_both_files_after_post_replacement_failure policy_migration_accepts_null_vault_configuration --contains \"$(make -s print-AREA_KDF_MIGRATION_TESTS) passed; 0 failed; 0 ignored\"\ncargo clippy -p symvault-crypto -p symvault-cli --all-targets --all-features --locked -- -D warnings\n"
+        },
+        {
+          "name": "Upload native policy evidence",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "kdf-resource-policy-${{ matrix.os }}",
+            "path": "kdf-rust-migration.log\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    },
+    "vault_read_policy": {
+      "file": "vault-read-resource-policy.yml",
+      "label": "Read policy",
+      "pull_request_paths": [
+        ".github/workflows/vault-read-resource-policy.yml",
+        "scripts/rust-port/fixtures_verify.py",
+        "testdata/port/store/read-resource-policy.json",
+        "docs/adr/0008-vault-read-resource-policy.md",
+        "crates/symvault-cli/tests/fixtures/import-review/**",
+        "crates/symvault-store/**",
+        "crates/symvault-cli/src/**",
+        "crates/symvault-mcp/src/**"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1"
+      },
+      "timeout_minutes_original": 25,
+      "file_sha256": "20b0ddb3a19e582deeda770199c4c39b922c34100e1f53155a46264bedbdc874",
+      "group": "rest",
+      "mac_step_indexes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "steps": [
+        {
+          "name": "Assert actual native macOS arm64",
+          "if": "matrix.os == 'macos-latest'",
+          "shell": "bash",
+          "run": "set -euo pipefail\ntest \"$RUNNER_OS\" = macOS\ntest \"$(uname -s)\" = Darwin\ntest \"$(uname -m)\" = arm64\nsw_vers\n"
+        },
+        {
+          "name": "Checkout candidate and frozen observations",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Set up pinned Python",
+          "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "with": {
+            "python-version": "3.13"
+          }
+        },
+        {
+          "name": "Install pinned Rust",
+          "run": "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt"
+        },
+        {
+          "name": "Verify frozen Go observations",
+          "run": "python3 -B scripts/rust-port/fixtures_verify.py testdata/port/store/read-resource-policy.json crates/symvault-cli/tests/fixtures/import-review"
+        },
+        {
+          "name": "Execute Rust policy and request regressions",
+          "run": "set -euo pipefail\ncargo test -p symvault-store --lib --all-features > rust-read-store.log 2>&1\ncargo test -p symvault-cli --bin symvault template_resolutions_share_the_operation_allowance > rust-read-template.log 2>&1\ncargo test -p symvault-mcp --lib run_command_secret_refs_share_one_resource_allowance > rust-read-mcp.log 2>&1\npython3 -c 'from pathlib import Path; required={\"rust-read-store.log\":[\"actual_go_resource_policy_observations_match_rust\",\"recovery_resource_failures_preserve_journal_and_originals\"],\"rust-read-template.log\":[\"template_resolutions_share_the_operation_allowance\"],\"rust-read-mcp.log\":[\"run_command_secret_refs_share_one_resource_allowance\"]}; [(__import__(\"re\").search(r\"test .*\"+name+r\" \\.\\.\\. ok\",Path(path).read_text()) or (_ for _ in ()).throw(AssertionError(name))) for path,names in required.items() for name in names]'\n",
+          "env": {
+            "CI": "1",
+            "SYMVAULT_TEST_KEYRING": "memory"
+          }
+        },
+        {
+          "name": "Upload native policy evidence",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "read-policy-${{ matrix.os }}",
+            "path": "rust-read-*.log\n",
+            "if-no-files-found": "error",
+            "retention-days": 14
+          }
+        }
+      ]
+    }
+  },
+  "job_env": {
+    "RUSTUP_TOOLCHAIN": "1.100.1",
+    "RUST_TEST_THREADS": "1",
+    "TZ": "UTC",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "timeout_minutes_original": {
+    "head": 40,
+    "origin": 40,
+    "oauth": 40,
+    "deadline": 40,
+    "timeout": 40,
+    "write": 40,
+    "framing": 40,
+    "tls": 40
+  },
+  "groups": {
+    "mcp": {
+      "job_id": "macos-mcp",
+      "job_name": "MCP satellites (macos-latest)",
+      "timeout_minutes": 60,
+      "satellites": [
+        "mcp_process",
+        "mcp_http_process"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "RUST_TEST_THREADS": "1",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "broker": {
+      "job_id": "macos-broker",
+      "job_name": "Broker satellites (macos-latest)",
+      "timeout_minutes": 45,
+      "satellites": [
+        "broker_connect",
+        "broker_egress"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1",
+        "SYMVAULT_TEST_KEYRING": "memory",
+        "TZ": "UTC",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    },
+    "rest": {
+      "job_id": "macos-rest",
+      "job_name": "Rest satellites (macos-latest)",
+      "timeout_minutes": 90,
+      "satellites": [
+        "intake_cli",
+        "serve_cli",
+        "api_transport",
+        "kdf_policy",
+        "vault_read_policy",
+        "audit",
+        "cli_artifacts"
+      ],
+      "job_env": {
+        "RUSTUP_TOOLCHAIN": "1.100.1"
+      }
+    }
+  },
+  "group_workflow": ".github/workflows/rust-macos-satellites.yml",
+  "matrix_line_original": "        os: [ubuntu-latest, macos-latest]",
+  "matrix_line_consolidated": "        os: ${{ github.event_name == 'pull_request' && fromJSON('[\"ubuntu-latest\"]') || fromJSON('[\"ubuntu-latest\",\"macos-latest\"]') }}"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "oracle_commit": "caadd5ef95e8f19fabd3ae3d2c04caa296f2fd44",
+  "source_files": [
+    "go.mod",
+    "go.sum",
+    "internal/crypto/argon2id.go",
+    "internal/crypto/symmetric.go"
+  ],
+  "source_digest": "47610449a0171fc6c0096021487381f7b421da3c57f419f05dff9fbcd671c465",
+  "program_digest": "2b17d8f4e8b6f51cfed77523f1757c910f5d026dccb23be71a00f1005404bd2c",
+  "driver_digest": "cef7eafdc918cf5bfce3d8c897368a276676a5bc39956e35ed4cf8098d87ef46",
+  "go_version": "go1.26.6",
+  "identity": "AGE-SECRET-KEY-1HS3YTK69EJH0ZYM8ANNNDWQMPT7ZMLPYGTMC47F5T4EDJ5N7EYMQ4L5CDL",
+  "passphrase": "public-kdf-policy-fixture-passphrase",
+  "cases": [
+    {
+      "name": "historical_time",
+      "time": 5,
+      "memory_kib": 32,
+      "threads": 1,
+      "ciphertext": "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IGFyZ29uMmlkIEhpSVJxL1RWUmdzNmZIMVBHS0FpcHcgdD01LG09MzIscD0xClZiZGxnWDZrL0lyeDR4a0RBU0JLT01YTDRVWU45UHJnWk02dHdMcG5JTlBPWHVzemh3MzA5VGdOK2U4Ci0tLSBRRVlCTXB5ejZqU2lxaVp6U0xrSkExd3FqZkhuWXdVNklrRzNpUU5yN0R3ClKyCN7NFicgDE7VQ5vosJXdL5tpsKXxeUZIH81fRFEA+6Pk50DIbmj3ATAR0a+3noburqMfY2P/+kYDxuIV8UiAkh3L9jWEniKZ4VRimfBhXHpaXiVyhA7sYvX+laimti3EnNiQQcKfgU4=",
+      "sha256": "6b866910e08e2dc76714dd2997f8317fe7339a8dae946c21bccbff2792cef03c"
+    },
+    {
+      "name": "historical_memory",
+      "time": 1,
+      "memory_kib": 132096,
+      "threads": 1,
+      "ciphertext": "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IGFyZ29uMmlkIDNtMnFWdVgyeEtxY28zSHczZUxyUHcgdD0xLG09MTMyMDk2LHA9MQpvblFkeDE5WUNsRXp3SHdHUVdpZ1UyUDhkeERFYVUwekE5YzF2eWhjcGRzTWFwbzN2N2hMUzk4dkpIMAotLS0gaWd0cU0vM0NOVHVZbTUrTkpoTFpTUEsvc1c2RG1BOXJlR0xNWGNuVG84TQoQG+4HBcnMgKTpkKcGZS3/W5G8xkZPzroMCd72jJqoEA7oGb4jktkMzCPLou7dSUuBmIU9/RR6BtsdWMAVVxlg8fkrtKGLy0RCCzzXYRxSVzlbEwVKSi1knRRECqUnA0va+PgbgCMSby2i",
+      "sha256": "15d589a1e4c54fca12be74237090f330fb19833210600571fe7494c58f1a0a96"
+    },
+    {
+      "name": "historical_threads",
+      "time": 1,
+      "memory_kib": 64,
+      "threads": 5,
+      "ciphertext": "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IGFyZ29uMmlkIGw5ZjhmSitoTEs5OGlSa29aeWlia2cgdD0xLG09NjQscD01CndCR05PTDBrZGlVdXF3K2VZQkxJNEoyZ2J5WDJwczdmYm16eW12cm9JbDF2NVBQOUFSbWJZVkFGTUxNCi0tLSB1RTAySTdtZjJCZU9pWUZHZEk1VVcxWlh2Y1VmdndwMmpnNUt5c2VDQjFvCuxeFnIP13sw0kHkUhTHPZ8eWRQgECik1j5QTHoj1GXlL/VLocSP1h5rKcszKPF8YIbJ9r9ydtmBjdEnYCwFA16sFxH5Rufr0YOkFR953ZVWeSdeVv6zNCsgxhAnNsrcsukwaCrvvSsnRxI=",
+      "sha256": "06544045b7b10835edee13037ff36db8c645540b1e5e5baa7e25d1fa7e37d2f4"
+    },
+    {
+      "name": "minimum_read",
+      "time": 1,
+      "memory_kib": 4,
+      "threads": 1,
+      "ciphertext": "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IGFyZ29uMmlkIEZTMDcxVG5LUUhIVE1PajZxSEZodmcgdD0xLG09NCxwPTEKbTVaMnJodWUwK2VyckZVMXhXZ010UVRNTU90Qmd4bjBwaERvbG00OEVYbXlyekV1SDRxQWI4bWxJSFkKLS0tIGg1YTBXNmJpTWZ0bE9mbUpRaUoybTJZdCtidlJwcThVNWltUkpHVHc4a1EKT7fGTblhl4Ma59kM2O5s2BWrwW07HIqmiwXRI+dm1auhn6oPGSZrOuvcgFeU4l3mIK92U+KyHAe4cKqWm/0Cuvss7CWktmCkgMqbTaaGcl8uMjmGGGpOWbgDS6PUr1UwHiKZj+6gdVOPnA==",
+      "sha256": "53a16da871d22a4e53870bbe981f90d81b91c2fa4b1c0af27aeecdd057c48215"
+    }
+  ]
+}

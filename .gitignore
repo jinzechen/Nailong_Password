@@ -1,0 +1,139 @@
+# Worktrees
+.worktrees/
+
+# Binaries
+openpass
+OpenPass
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Coverage output
+*.out
+*_output.txt
+
+# Dependency directories
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.temp
+
+# TestSprite temporary test files
+testsprite_tests/
+
+# Vault MCP token (auto-generated bearer token for HTTP MCP mode)
+mcp-token
+
+# Build artifacts
+dist/
+coverage/
+.build/
+/target/
+# The rule above only matches a real directory. A developer may replace the
+# build directory with a symlink to a faster volume, which reports as an
+# untracked file; ignore that form too so the checkout stays clean.
+/target
+# Receipts and logs the macOS satellite jobs write to the checkout root
+# (rust-macos-satellites.yml chains several contracts in one job; each later
+# contract refuses an untracked file as a dirty candidate).
+/native-connect.json
+/native-intake-cli.json
+/native-serve-cli.json
+/native-api-transport.json
+/native-cli-artifacts.json
+/native-cli-go-artifacts.json
+/kdf-rust-migration.log
+/rust-read-*.log
+fuzz/artifacts/
+fuzz/target/
+crates/*/target/
+vault_coverage.html
+coverage.html
+*.html
+
+# Tool artifacts
+.sisyphus/
+docs/superpowers/
+CYCLE_COMPLETION_SUMMARY.md
+complete_cycle.sh
+
+# Playwright MCP logs
+.playwright-mcp/
+.playwright-cli/
+
+# Agent/developer workspace files (local-only, not for release)
+AGENTS.md
+CLAUDE.md
+.opencode/
+.claude/
+
+# Code review artifacts (local working files, not for release)
+.github/review/
+.github/prerelease/
+docs/adopt/
+
+# New binary name (post-rename)
+symvault
+symvault-local
+
+# Docker runtime data (environment-specific)
+docker/certs/
+docker/caddy/data/
+docker/caddy/config/
+.mcp.json
+.agentsroom/handoff-transcript-*.txt
+.agentsroom/handoff-summary-*.md
+# Agent/developer workspace run logs
+.omo/
+
+# Local agent reports / session state
+.github/coverage/
+.github/audit/
+.omo/run-continuation/
+.omo/notepads/
+
+# --- Symaira internal working artifacts (never published; see root AGENTS.md) ---
+.github/app-test/
+.github/admin/
+.github/branch-protection/
+**/docs/adopt/
+**/docs/teardown/
+**/docs/planned/
+**/docs/intern/
+**/docs/roadmap.md
+PLANUNG.md
+ARCHITEKTUR.md
+
+# Local build/run scratch tree, not part of the repository.
+/target-run/
+
+# AgentsRoom state is per-machine agent/room metadata, not repository content.
+# Keep it out of the tracked tree so consumer checkouts stay clean.
+.agentsroom/
+
+# Python bytecode caches from running the rust-port contract drivers locally.
+__pycache__/
+
+# LLVM coverage raw profiles written by instrumented binaries
+*.profraw
+
+# Android build
+android/out/
+*.keystore
+target/

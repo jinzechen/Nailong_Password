@@ -1,0 +1,3617 @@
+{
+  "schema_version": 1,
+  "oracle": {
+    "commit": "cf496d4315181b8e444e62520dfc4dce0fb94e5c",
+    "release": "unreleased",
+    "source_files": [
+      "cmd/device.go",
+      "internal/crypto/age.go",
+      "internal/fsutil/reexport.go",
+      "internal/pairing/devicesession.go",
+      "internal/pairing/token.go",
+      "internal/vault/devices.go",
+      "internal/vault/recipients.go",
+      "internal/vault/symlink_harden.go",
+      "internal/vault/symlink_harden_windows.go"
+    ],
+    "source_digest": "9da7bd562c492cc8d868d818241711b7dab186ea3684712279ce5951dc710de6",
+    "generator_files": [
+      "scripts/rust-port/cmd/pairinggen/archive_extract.go",
+      "scripts/rust-port/cmd/pairinggen/archive_extract_test.go",
+      "scripts/rust-port/cmd/pairinggen/main.go",
+      "scripts/rust-port/cmd/pairinggen/main_test.go",
+      "scripts/rust-port/cmd/pairinggen/oracle.go.txt"
+    ],
+    "generator_digest": "71595dc629c7de9b50aa33755bbc3fc69ef38afc1119ef11ba5bd3410dd92b44"
+  },
+  "cases": [
+    {
+      "id": "marshal/pairing-file-utc",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:45:00Z",
+        "kind": "pairing_file",
+        "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+        "token": "C5H7GJK9M2N4P6Q8R0S1T3V5U7A9B1D3"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJDNUg3R0pLOU0yTjRQNlE4UjBTMVQzVjVVN0E5QjFEMyIsCiAgInB1YmxpY19rZXkiOiAiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLAogICJjcmVhdGVkX2F0IjogIjIwMjYtMDktMTRUMTg6NDU6MDBaIgp9",
+        "sha256": "c76a5bb2325704a8697ba0da2e196875c76e103c88b2d2e25fb117dcdc72b85f"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-nanos",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:45:00.123456789Z",
+        "kind": "pairing_file",
+        "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+        "token": "0123456789ABCDEFGHIJKLMNOPQRSTUV"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICIwMTIzNDU2Nzg5QUJDREVGR0hJSktMTU5PUFFSU1RVViIsCiAgInB1YmxpY19rZXkiOiAiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLAogICJjcmVhdGVkX2F0IjogIjIwMjYtMDktMTRUMTg6NDU6MDAuMTIzNDU2Nzg5WiIKfQ==",
+        "sha256": "96173eba411a61ed7fdbc29e3a122aed0fd43f39918aebd5a187f02d6bc5e5ac"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-trailing-zero-nanos",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:45:00.100000000Z",
+        "kind": "pairing_file",
+        "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgImNyZWF0ZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NTowMC4xWiIKfQ==",
+        "sha256": "1f28f44854e493031c43680ba892044acd34b5de77fa551d781ab2b670a997c7"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-offset",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T20:45:00+02:00",
+        "kind": "pairing_file",
+        "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgImNyZWF0ZWRfYXQiOiAiMjAyNi0wOS0xNFQyMDo0NTowMCswMjowMCIKfQ==",
+        "sha256": "9b324478da4edb52ceacc7b3ea80e1083c6b324644deaf354247c216228245d3"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-negative-offset",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T13:45:00-05:00",
+        "kind": "pairing_file",
+        "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgImNyZWF0ZWRfYXQiOiAiMjAyNi0wOS0xNFQxMzo0NTowMC0wNTowMCIKfQ==",
+        "sha256": "52a122be7d8f7896d7ee12bf5402e491bb3c3efe8a69ab8188389ebf046d79fd"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-control-chars",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:45:00Z",
+        "kind": "pairing_file",
+        "public_key": "a\tb\nc\rd\u0001ef\"g\\h",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJhXHRiXG5jXHJkXHUwMDAxZX9mXCJnXFxoIiwKICAiY3JlYXRlZF9hdCI6ICIyMDI2LTA5LTE0VDE4OjQ1OjAwWiIKfQ==",
+        "sha256": "df170aec700eb0faba743747086049597c32ad0408b034dc2de1611fbce55014"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-zero-time",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "0001-01-01T00:00:00Z",
+        "kind": "pairing_file",
+        "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgImNyZWF0ZWRfYXQiOiAiMDAwMS0wMS0wMVQwMDowMDowMFoiCn0=",
+        "sha256": "fccfb352b93e2dfa53b16c2937f11ad8ef148160f4a8574451829ff001229ecb"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-html-chars",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:45:00Z",
+        "kind": "pairing_file",
+        "public_key": "\u003cscript\u003e\u0026\u2028key",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJcdTAwM2NzY3JpcHRcdTAwM2VcdTAwMjZcdTIwMjhrZXkiLAogICJjcmVhdGVkX2F0IjogIjIwMjYtMDktMTRUMTg6NDU6MDBaIgp9",
+        "sha256": "b6e0a18c7fcabb5b9fe9e1397d6bdd6f26b50474d04b1ce278098419dac45f49"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-backspace-and-formfeed",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:45:00Z",
+        "kind": "pairing_file",
+        "public_key": "a\bb\fc\u000bd\u001fe\u0001fg",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJhXGJiXGZjXHUwMDBiZFx1MDAxZmVcdTAwMDFmf2ciLAogICJjcmVhdGVkX2F0IjogIjIwMjYtMDktMTRUMTg6NDU6MDBaIgp9",
+        "sha256": "597c75d3852a6c22df1805815d64f3229a0998279444e6d9d30066706e231842"
+      }
+    },
+    {
+      "id": "marshal/pairing-file-empty-fields",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:45:00Z",
+        "kind": "pairing_file",
+        "public_key": "",
+        "token": ""
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICIiLAogICJwdWJsaWNfa2V5IjogIiIsCiAgImNyZWF0ZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NTowMFoiCn0=",
+        "sha256": "bdc8cfe1518006f86d456578edb651ed77f58d9a20fd1961fc66e2c73db2a5e2"
+      }
+    },
+    {
+      "id": "marshal/join-response-named",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:46:01Z",
+        "kind": "join_response",
+        "name": "laptop-2",
+        "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg",
+        "token": "C5H7GJK9M2N4P6Q8R0S1T3V5U7A9B1D3"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJDNUg3R0pLOU0yTjRQNlE4UjBTMVQzVjVVN0E5QjFEMyIsCiAgIm5hbWUiOiAibGFwdG9wLTIiLAogICJwdWJsaWNfa2V5IjogImFnZTFsZ2d5aHFydzJubGhjeHBybTY3ejQzcnRhNTk3YXpuOGdrbmF3amVodTlkOWRsMGpxM3lxcXZmYWZnIiwKICAiY3JlYXRlZF9hdCI6ICIyMDI2LTA5LTE0VDE4OjQ2OjAxWiIKfQ==",
+        "sha256": "da351d671c1d48f987d37bf71f6053e28fa839a702356cfcf646534157b9ca1f"
+      }
+    },
+    {
+      "id": "marshal/join-response-empty-name",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:46:01.5Z",
+        "kind": "join_response",
+        "name": "",
+        "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAibmFtZSI6ICIiLAogICJwdWJsaWNfa2V5IjogImFnZTFsZ2d5aHFydzJubGhjeHBybTY3ejQzcnRhNTk3YXpuOGdrbmF3amVodTlkOWRsMGpxM3lxcXZmYWZnIiwKICAiY3JlYXRlZF9hdCI6ICIyMDI2LTA5LTE0VDE4OjQ2OjAxLjVaIgp9",
+        "sha256": "eac682a76ebbfc5df941abb9a9156d9e07895bf5c3635d401eb218598e23f9f8"
+      }
+    },
+    {
+      "id": "marshal/join-response-unicode-name",
+      "seam": "PAIRING-001",
+      "input": {
+        "created_at": "2026-09-14T18:46:01Z",
+        "kind": "join_response",
+        "name": "büro-mac ü中",
+        "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg",
+        "token": "ABCD"
+      },
+      "expected": {
+        "bytes_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAibmFtZSI6ICJiw7xyby1tYWMgw7zkuK0iLAogICJwdWJsaWNfa2V5IjogImFnZTFsZ2d5aHFydzJubGhjeHBybTY3ejQzcnRhNTk3YXpuOGdrbmF3amVodTlkOWRsMGpxM3lxcXZmYWZnIiwKICAiY3JlYXRlZF9hdCI6ICIyMDI2LTA5LTE0VDE4OjQ2OjAxWiIKfQ==",
+        "sha256": "65b64db0df7d74d766c72010599b23e2621e62914d7636fc1c0ff10f398d1b24"
+      }
+    },
+    {
+      "id": "parse/pairing-file-canonical",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "ewogICJ0b2tlbiI6ICJBQkNEIiwKICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgImNyZWF0ZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NTowMFoiCn0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00Z\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "ABCD"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-unknown-field",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6IkFCQ0QiLCJwdWJsaWNfa2V5IjoiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLCJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMFoiLCJleHRyYSI6NDJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00Z\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "ABCD"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-case-insensitive-keys",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJUb2tlbiI6IkFCQ0QiLCJQVUJMSUNfS0VZIjoiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLCJDcmVhdGVkX0F0IjoiMjAyNi0wOS0xNFQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00Z\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "ABCD"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-duplicate-keys-last-wins",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6IkZJUlNUIiwidG9rZW4iOiJTRUNPTkQiLCJwdWJsaWNfa2V5IjoiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLCJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00Z\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "SECOND"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-missing-fields",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "e30=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"0001-01-01T00:00:00Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-null-fields",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6bnVsbCwicHVibGljX2tleSI6bnVsbCwiY3JlYXRlZF9hdCI6bnVsbH0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"0001-01-01T00:00:00Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-offset-time",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6IkFCQ0QiLCJwdWJsaWNfa2V5IjoiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLCJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQyMDo0NTowMCswMjowMCJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T20:45:00+02:00\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "ABCD"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-utc-plus-zero-offset",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6IkFCQ0QiLCJwdWJsaWNfa2V5IjoiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLCJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMCswMDowMCJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00Z\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "ABCD"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-fractional-seconds",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMC4xMjNaIn0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00.123Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-fraction-twelve-digits",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMC4xMjM0NTY3ODkwMTJaIn0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00.123456789Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-lowercase-t",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNHQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14t18:45:00Z\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"t18:45:00Z\" as \"T\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-lowercase-z",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMHoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T18:45:00z\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"z\" as \"Z07:00\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-day-out-of-range",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wMi0zMFQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-02-30T18:45:00Z\": day out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-day-thirty-one-in-thirty-day-month",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0zMVQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-31T18:45:00Z\": day out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-day-zero",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0wMFQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-00T18:45:00Z\": day out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-month-out-of-range",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0xMy0wMVQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-13-01T18:45:00Z\": month out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-month-zero",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wMC0wMVQxODo0NTowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-00-01T18:45:00Z\": month out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-leap-day-valid",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyOC0wMi0yOVQwMDowMDowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2028-02-29T00:00:00Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-non-leap-february-29",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wMi0yOVQwMDowMDowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-02-29T00:00:00Z\": day out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-century-non-leap",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMTkwMC0wMi0yOVQwMDowMDowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"1900-02-29T00:00:00Z\": day out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-century-leap",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAwMC0wMi0yOVQwMDowMDowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2000-02-29T00:00:00Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-hour-out-of-range",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQyNDowMDowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T24:00:00Z\": hour out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-minute-out-of-range",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo2MDowMFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T18:60:00Z\": minute out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-offset-hour-out-of-range",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMCsyNDowMCJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_marshal_error": "Time.MarshalJSON: timezone hour outside of range [0,23]",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-offset-minute-out-of-range",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMCswMTo2MCJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00+02:00\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-negative-offset",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxMzo0NTowMC0wNTowMCJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T13:45:00-05:00\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-offset-without-colon",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMCswMjAwIn0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T18:45:00+0200\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"+0200\" as \"Z07:00\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-empty-fraction",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMC5aIn0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T18:45:00.Z\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \".Z\" as \"Z07:00\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-comma-fraction",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMCw1WiJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00.5Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-trailing-garbage",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMFpaIn0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T18:45:00ZZ\": extra text: \"Z\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-single-digit-month",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi05LTE0VDE4OjQ1OjAwWiJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-9-14T18:45:00Z\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"9-14T18:45:00Z\" as \"01\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-lowercase-zulu",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNHQxODo0NTowMHoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14t18:45:00z\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"t18:45:00z\" as \"T\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-missing-zone",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTowMCJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T18:45:00\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"\" as \"Z07:00\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-second-sixty",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NTo2MFoifQ==",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"2026-09-14T18:45:60Z\": second out of range",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-kelvin-sign-key",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b+KEqmVuIjoia2VsdmluIiwicHVibGljX2tleSI6ImFnZTFxbDN6N2hqeTU0cHczaHl3dzVheXlmZzd6cWd2Yzd3M2oyZWx3OHptcmoya2c1c2ZuOWFxbWNhYzhwIn0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"0001-01-01T00:00:00Z\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "kelvin"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-kelvin-sign-in-second-field",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJwdWJsaWNf4oSqZXkiOiJrZWx2aW4ta2V5In0=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"0001-01-01T00:00:00Z\"",
+          "public_key": "kelvin-key",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-long-s-folds-to-s-not-k",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJwdWJsaWNfxb9leSI6ImxvbmctcyJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"0001-01-01T00:00:00Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-non-folding-non-ascii-key",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b866ZW4iOiJncmVlay1rYXBwYSJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"0001-01-01T00:00:00Z\"",
+          "public_key": "",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-case-variant-duplicate",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6Imxvd2VyIiwiVG9rZW4iOiJ1cHBlciIsInB1YmxpY19rZXkiOiJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsImNyZWF0ZWRfYXQiOiIyMDI2LTA5LTE0VDE4OjQ1OjAwWiJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:45:00Z\"",
+          "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+          "token": "upper"
+        }
+      }
+    },
+    {
+      "id": "parse/pairing-file-invalid-json",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "bm90IGpzb24=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: invalid character 'o' in literal null (expecting 'u')",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-truncated",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6IkFCQ0Qi",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: unexpected end of JSON input",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-wrong-type-token",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6NDJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: json: cannot unmarshal number into Go struct field PairingFile.token of type string",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-bad-time",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJjcmVhdGVkX2F0IjoiMTQuMDkuMjAyNiJ9",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: parsing time \"14.09.2026\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"14.09.2026\" as \"2006\"",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-array",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "W10=",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: json: cannot unmarshal array into Go value of type pairing.PairingFile",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/pairing-file-empty",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "",
+        "kind": "pairing_file"
+      },
+      "expected": {
+        "go_error": "parse pairing file: unexpected end of JSON input",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/join-response-canonical",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6IkFCQ0QiLCJuYW1lIjoibGFwdG9wLTIiLCJwdWJsaWNfa2V5IjoiYWdlMWxnZ3locXJ3Mm5saGN4cHJtNjd6NDNydGE1OTdhem44Z2tuYXdqZWh1OWQ5ZGwwanEzeXFxdmZhZmciLCJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NjowMVoifQ==",
+        "kind": "join_response"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:46:01Z\"",
+          "name": "laptop-2",
+          "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg",
+          "token": "ABCD"
+        }
+      }
+    },
+    {
+      "id": "parse/join-response-missing-name",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJ0b2tlbiI6IkFCQ0QiLCJwdWJsaWNfa2V5IjoiYWdlMWxnZ3locXJ3Mm5saGN4cHJtNjd6NDNydGE1OTdhem44Z2tuYXdqZWh1OWQ5ZGwwanEzeXFxdmZhZmciLCJjcmVhdGVkX2F0IjoiMjAyNi0wOS0xNFQxODo0NjowMVoifQ==",
+        "kind": "join_response"
+      },
+      "expected": {
+        "ok": true,
+        "parsed": {
+          "created_at_json": "\"2026-09-14T18:46:01Z\"",
+          "name": "",
+          "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg",
+          "token": "ABCD"
+        }
+      }
+    },
+    {
+      "id": "parse/join-response-invalid-json",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "ew==",
+        "kind": "join_response"
+      },
+      "expected": {
+        "go_error": "parse join response: unexpected end of JSON input",
+        "ok": false
+      }
+    },
+    {
+      "id": "parse/join-response-wrong-type-name",
+      "seam": "PAIRING-001",
+      "input": {
+        "data_b64": "eyJuYW1lIjpbMSwyXX0=",
+        "kind": "join_response"
+      },
+      "expected": {
+        "go_error": "parse join response: json: cannot unmarshal array into Go struct field JoinResponse.name of type string",
+        "ok": false
+      }
+    },
+    {
+      "id": "filenames/canonical-token",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QzVIN0dKSzlNMk40UDZROFIwUzFUM1Y1VTdBOUIxRDM="
+      },
+      "expected": {
+        "names": [
+          "C5H7GJK9M2N4P6Q8R0S1T3V5U7A9B1D3-joined.json",
+          "C5H7GJK9M2N4P6Q8R0S1T3V5U7A9B1D3-response.json"
+        ]
+      }
+    },
+    {
+      "id": "filenames/short-token",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRA=="
+      },
+      "expected": {
+        "names": [
+          "ABCD-joined.json",
+          "ABCD-response.json"
+        ]
+      }
+    },
+    {
+      "id": "filenames/empty-token",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": ""
+      },
+      "expected": {
+        "names": [
+          "-joined.json",
+          "-response.json"
+        ]
+      }
+    },
+    {
+      "id": "validate/generated-shape",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QzVIN0dKSzlNMk40UDZROFIwUzFUM1Y1VTdBOUIxRDM="
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "validate/lowercase",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "YzVoN2dqazltMm40cDZxOHIwczF0M3Y1dTdhOWIxZDM="
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "validate/mixed-case",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QWJDZEVmMDEyMzQ1Njc4OQ=="
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "validate/empty",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": ""
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/forward-slash",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRC9FRkdI"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/backslash",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRFxFRkdI"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/dot-dot",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "Li5BQkNE"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/null-byte",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRABFRkdI"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/newline",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRApFRkdI"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/tab",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRAlFRkdI"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/delete-control",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRH9FRkdI"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/out-of-alphabet-w",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRFc="
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/out-of-alphabet-y-upper",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRFk="
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/out-of-alphabet-z-upper",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRFo="
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/out-of-alphabet-w-lower",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "YWJjZHc="
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/space",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRCBFRkdI"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/unicode-digit",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRNmg"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/non-ascii-letter",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRMOk"
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "validate/length-64",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "MDEyMzQ1Njc4OUFCQ0RFRkdISUpLTE1OT1BRUlNUVVYwMTIzNDU2Nzg5QUJDREVGR0hJSktMTU5PUFFSU1RVVg=="
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "validate/length-65",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "MDEyMzQ1Njc4OUFCQ0RFRkdISUpLTE1OT1BRUlNUVVYwMTIzNDU2Nzg5QUJDREVGR0hJSktMTU5PUFFSU1RVVkE="
+      },
+      "expected": {
+        "go_error": "invalid pairing token format",
+        "ok": false
+      }
+    },
+    {
+      "id": "display/thirty-two",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QzVIN0dKSzlNMk40UDZROFIwUzFUM1Y1VTdBOUIxRDM="
+      },
+      "expected": {
+        "display": "C5H7-GJK9-M2N4-P6Q8-R0S1-T3V5-U7A9-B1D3",
+        "string": "C5H7GJK9M2N4P6Q8R0S1T3V5U7A9B1D3"
+      }
+    },
+    {
+      "id": "display/four",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDRA=="
+      },
+      "expected": {
+        "display": "ABCD",
+        "string": "ABCD"
+      }
+    },
+    {
+      "id": "display/five",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDREU="
+      },
+      "expected": {
+        "display": "ABCD-E",
+        "string": "ABCDE"
+      }
+    },
+    {
+      "id": "display/one",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QQ=="
+      },
+      "expected": {
+        "display": "A",
+        "string": "A"
+      }
+    },
+    {
+      "id": "display/empty",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": ""
+      },
+      "expected": {
+        "display": "",
+        "string": ""
+      }
+    },
+    {
+      "id": "display/seven",
+      "seam": "PAIRING-001",
+      "input": {
+        "token_b64": "QUJDREVGRw=="
+      },
+      "expected": {
+        "display": "ABCD-EFG",
+        "string": "ABCDEFG"
+      }
+    },
+    {
+      "id": "store/store-and-validate",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "validate",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/single-use-replay-rejected",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "validate",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/unknown-token",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "validate",
+            "token": "NOPE"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/expired-token-rejected",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "set_ttl_ms",
+            "ttl_ms": -1000
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "set_ttl_ms"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/cleanup-removes-expired",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "set_ttl_ms",
+            "ttl_ms": -1000
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "cleanup"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "set_ttl_ms"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "op": "cleanup"
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/cleanup-keeps-live",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "cleanup"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "op": "cleanup"
+          },
+          {
+            "ok": true,
+            "op": "validate",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/global-cooldown-burns-valid-token",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG1"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG2"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG3"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG4"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG5"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/four-failures-do-not-cooldown",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG1"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG2"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG3"
+          },
+          {
+            "op": "validate",
+            "token": "WRONG4"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": true,
+            "op": "validate",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/expired-counts-as-failed-attempt",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "set_ttl_ms",
+            "ttl_ms": -1000
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "E1"
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "E2"
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "E3"
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "E4"
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "E5"
+          },
+          {
+            "op": "set_ttl_ms",
+            "ttl_ms": 300000
+          },
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "LIVE"
+          },
+          {
+            "op": "validate",
+            "token": "E1"
+          },
+          {
+            "op": "validate",
+            "token": "E2"
+          },
+          {
+            "op": "validate",
+            "token": "E3"
+          },
+          {
+            "op": "validate",
+            "token": "E4"
+          },
+          {
+            "op": "validate",
+            "token": "E5"
+          },
+          {
+            "op": "validate",
+            "token": "LIVE"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "set_ttl_ms"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "op": "set_ttl_ms"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          },
+          {
+            "ok": false,
+            "op": "validate",
+            "public_key": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "store/overwrite-same-token",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "store",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "token": "ABCD"
+          },
+          {
+            "op": "store",
+            "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg",
+            "token": "ABCD"
+          },
+          {
+            "op": "validate",
+            "token": "ABCD"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "store"
+          },
+          {
+            "ok": true,
+            "op": "validate",
+            "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/load-missing-file-is-empty",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "list"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "devices": "[]",
+            "ok": true,
+            "op": "list"
+          },
+          {
+            "exists": false,
+            "op": "file"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/add-first-device",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogImxhcHRvcCIsCiAgICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgICAiYWRkZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NTowMFoiCiAgfQpd",
+            "exists": true,
+            "op": "file",
+            "sha256": "abcd70ce11444842013fda5095274e3f7a62eccf0e993d967b21aa82533364a8"
+          },
+          {
+            "devices": "[{\"name\":\"laptop\",\"public_key\":\"age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p\",\"added_at\":\"2026-09-14T18:45:00Z\"}]",
+            "ok": true,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/add-preserves-insertion-order",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "added_at": "2026-09-14T18:46:00Z",
+            "name": "phone",
+            "op": "add",
+            "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogImxhcHRvcCIsCiAgICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgICAiYWRkZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NTowMFoiCiAgfSwKICB7CiAgICAibmFtZSI6ICJwaG9uZSIsCiAgICAicHVibGljX2tleSI6ICJhZ2UxbGdneWhxcncybmxoY3hwcm02N3o0M3J0YTU5N2F6bjhna25hd2plaHU5ZDlkbDBqcTN5cXF2ZmFmZyIsCiAgICAiYWRkZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NjowMFoiCiAgfQpd",
+            "exists": true,
+            "op": "file",
+            "sha256": "a9c339e670068673999b0125fc464ddc649f5b89099bce715b88c2de521105dd"
+          },
+          {
+            "devices": "[{\"name\":\"laptop\",\"public_key\":\"age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p\",\"added_at\":\"2026-09-14T18:45:00Z\"},{\"name\":\"phone\",\"public_key\":\"age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg\",\"added_at\":\"2026-09-14T18:46:00Z\"}]",
+            "ok": true,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/add-same-name-updates-in-place",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "added_at": "2026-09-14T18:46:00Z",
+            "name": "phone",
+            "op": "add",
+            "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg"
+          },
+          {
+            "added_at": "2026-09-14T19:00:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogImxhcHRvcCIsCiAgICAicHVibGljX2tleSI6ICJhZ2UxbGdneWhxcncybmxoY3hwcm02N3o0M3J0YTU5N2F6bjhna25hd2plaHU5ZDlkbDBqcTN5cXF2ZmFmZyIsCiAgICAiYWRkZWRfYXQiOiAiMjAyNi0wOS0xNFQxOTowMDowMFoiCiAgfSwKICB7CiAgICAibmFtZSI6ICJwaG9uZSIsCiAgICAicHVibGljX2tleSI6ICJhZ2UxbGdneWhxcncybmxoY3hwcm02N3o0M3J0YTU5N2F6bjhna25hd2plaHU5ZDlkbDBqcTN5cXF2ZmFmZyIsCiAgICAiYWRkZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NjowMFoiCiAgfQpd",
+            "exists": true,
+            "op": "file",
+            "sha256": "01e7a9bacf30153021b9bdb0e99450002c7688725aa995948bef3e9c11ecb561"
+          },
+          {
+            "devices": "[{\"name\":\"laptop\",\"public_key\":\"age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg\",\"added_at\":\"2026-09-14T19:00:00Z\"},{\"name\":\"phone\",\"public_key\":\"age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg\",\"added_at\":\"2026-09-14T18:46:00Z\"}]",
+            "ok": true,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/last-seen-present-and-absent",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "last_seen": "2026-09-14T20:00:00.25Z",
+            "name": "seen",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "added_at": "2026-09-14T18:46:00Z",
+            "name": "unseen",
+            "op": "add",
+            "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogInNlZW4iLAogICAgInB1YmxpY19rZXkiOiAiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLAogICAgImFkZGVkX2F0IjogIjIwMjYtMDktMTRUMTg6NDU6MDBaIiwKICAgICJsYXN0X3NlZW4iOiAiMjAyNi0wOS0xNFQyMDowMDowMC4yNVoiCiAgfSwKICB7CiAgICAibmFtZSI6ICJ1bnNlZW4iLAogICAgInB1YmxpY19rZXkiOiAiYWdlMWxnZ3locXJ3Mm5saGN4cHJtNjd6NDNydGE1OTdhem44Z2tuYXdqZWh1OWQ5ZGwwanEzeXFxdmZhZmciLAogICAgImFkZGVkX2F0IjogIjIwMjYtMDktMTRUMTg6NDY6MDBaIgogIH0KXQ==",
+            "exists": true,
+            "op": "file",
+            "sha256": "570a7952e0666e46ef93213defb2feb90070e67bd95acfdea6f9594294e3329c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/remove-existing-device",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "added_at": "2026-09-14T18:46:00Z",
+            "name": "phone",
+            "op": "add",
+            "public_key": "age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg"
+          },
+          {
+            "name": "laptop",
+            "op": "remove"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": true,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogInBob25lIiwKICAgICJwdWJsaWNfa2V5IjogImFnZTFsZ2d5aHFydzJubGhjeHBybTY3ejQzcnRhNTk3YXpuOGdrbmF3amVodTlkOWRsMGpxM3lxcXZmYWZnIiwKICAgICJhZGRlZF9hdCI6ICIyMDI2LTA5LTE0VDE4OjQ2OjAwWiIKICB9Cl0=",
+            "exists": true,
+            "op": "file",
+            "sha256": "4714fd7fad461c29411835a1ec36b0b4b83eb95ce09bdb662cab2b46d27cbdd5"
+          },
+          {
+            "devices": "[{\"name\":\"phone\",\"public_key\":\"age1lggyhqrw2nlhcxprm67z43rta597azn8gknawjehu9d9dl0jq3yqqvfafg\",\"added_at\":\"2026-09-14T18:46:00Z\"}]",
+            "ok": true,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/remove-last-device-leaves-empty-array",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "name": "laptop",
+            "op": "remove"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": true,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "W10=",
+            "exists": true,
+            "op": "file",
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "devices": "[]",
+            "ok": true,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/remove-unknown-device-fails",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "name": "desktop",
+            "op": "remove"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogImxhcHRvcCIsCiAgICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgICAiYWRkZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NTowMFoiCiAgfQpd",
+            "exists": true,
+            "op": "file",
+            "sha256": "abcd70ce11444842013fda5095274e3f7a62eccf0e993d967b21aa82533364a8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/remove-is-case-sensitive",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "name": "LAPTOP",
+            "op": "remove"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "devices": "[{\"name\":\"laptop\",\"public_key\":\"age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p\",\"added_at\":\"2026-09-14T18:45:00Z\"}]",
+            "ok": true,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/remove-from-missing-file-fails",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "name": "laptop",
+            "op": "remove"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "exists": false,
+            "op": "file"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/get-existing-and-missing",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "name": "laptop",
+            "op": "get"
+          },
+          {
+            "name": "desktop",
+            "op": "get"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "device": "[{\"name\":\"laptop\",\"public_key\":\"age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p\",\"added_at\":\"2026-09-14T18:45:00Z\"}]",
+            "found": true,
+            "ok": true,
+            "op": "get"
+          },
+          {
+            "found": false,
+            "ok": true,
+            "op": "get"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/get-is-case-sensitive",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "name": "LAPTOP",
+            "op": "get"
+          },
+          {
+            "name": "Laptop",
+            "op": "get"
+          },
+          {
+            "name": "laptop",
+            "op": "get"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "found": false,
+            "ok": true,
+            "op": "get"
+          },
+          {
+            "found": false,
+            "ok": true,
+            "op": "get"
+          },
+          {
+            "device": "[{\"name\":\"laptop\",\"public_key\":\"age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p\",\"added_at\":\"2026-09-14T18:45:00Z\"}]",
+            "found": true,
+            "ok": true,
+            "op": "get"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/get-from-missing-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "name": "laptop",
+            "op": "get"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "found": false,
+            "ok": true,
+            "op": "get"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/corrupt-file-fails-every-read",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "aW52YWxpZCBqc29u",
+            "op": "corrupt"
+          },
+          {
+            "op": "list"
+          },
+          {
+            "name": "laptop",
+            "op": "get"
+          },
+          {
+            "name": "laptop",
+            "op": "remove"
+          },
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "corrupt"
+          },
+          {
+            "ok": false,
+            "op": "list"
+          },
+          {
+            "found": false,
+            "ok": false,
+            "op": "get"
+          },
+          {
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "ok": false,
+            "op": "add"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/empty-json-array-loads-clean",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "W10=",
+            "op": "corrupt"
+          },
+          {
+            "op": "list"
+          },
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "laptop",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "corrupt"
+          },
+          {
+            "devices": "[]",
+            "ok": true,
+            "op": "list"
+          },
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogImxhcHRvcCIsCiAgICAicHVibGljX2tleSI6ICJhZ2UxcWwzejdoank1NHB3M2h5d3c1YXl5Zmc3enFndmM3dzNqMmVsdzh6bXJqMmtnNXNmbjlhcW1jYWM4cCIsCiAgICAiYWRkZWRfYXQiOiAiMjAyNi0wOS0xNFQxODo0NTowMFoiCiAgfQpd",
+            "exists": true,
+            "op": "file",
+            "sha256": "abcd70ce11444842013fda5095274e3f7a62eccf0e993d967b21aa82533364a8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/json-null-loads-as-empty",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "bnVsbA==",
+            "op": "corrupt"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "corrupt"
+          },
+          {
+            "devices": "null",
+            "ok": true,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/object-instead-of-array-fails",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "e30=",
+            "op": "corrupt"
+          },
+          {
+            "op": "list"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "corrupt"
+          },
+          {
+            "ok": false,
+            "op": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "registry/unicode-and-escaped-device-name",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "added_at": "2026-09-14T18:45:00Z",
+            "name": "büro \u003cmac\u003e \u0026 co",
+            "op": "add",
+            "public_key": "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "name": "büro \u003cmac\u003e \u0026 co",
+            "op": "get"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "WwogIHsKICAgICJuYW1lIjogImLDvHJvIFx1MDAzY21hY1x1MDAzZSBcdTAwMjYgY28iLAogICAgInB1YmxpY19rZXkiOiAiYWdlMXFsM3o3aGp5NTRwdzNoeXd3NWF5eWZnN3pxZ3ZjN3czajJlbHc4em1yajJrZzVzZm45YXFtY2FjOHAiLAogICAgImFkZGVkX2F0IjogIjIwMjYtMDktMTRUMTg6NDU6MDBaIgogIH0KXQ==",
+            "exists": true,
+            "op": "file",
+            "sha256": "a8c7bc31c26d7cf3523c6f43c532d9dde23ea7e64fa0cf89300424e66a5fef7d"
+          },
+          {
+            "device": "[{\"name\":\"büro \\u003cmac\\u003e \\u0026 co\",\"public_key\":\"age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p\",\"added_at\":\"2026-09-14T18:45:00Z\"}]",
+            "found": true,
+            "ok": true,
+            "op": "get"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-creates-the-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "exists"
+          },
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "exists"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "exists": false,
+            "op": "exists"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "exists": true,
+            "op": "exists"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkK",
+            "exists": true,
+            "op": "file",
+            "sha256": "1faea896ff26eaeaca334686704a553875194762a2496e52dedd45b21e49f8eb"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-appends-in-order",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "add",
+            "recipient": "age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr"
+          },
+          {
+            "op": "add",
+            "recipient": "age1mrfjwn5r0v9zrvgv73fc5880svsky436wp2ygvw6lts5hx8xwavs6vmkcy"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkKYWdlMXd4a255YXIyOWx1aG1sdGMzMjB3bmxsenhkN24wY2p2bGR4cWp1bnloOXUzbDRncGQza3E5cjRsZ3IKYWdlMW1yZmp3bjVyMHY5enJ2Z3Y3M2ZjNTg4MHN2c2t5NDM2d3AyeWd2dzZsdHM1aHg4eHdhdnM2dm1rY3kK",
+            "exists": true,
+            "op": "file",
+            "sha256": "55a611814c8ac0d5ae9b70c2f3c8b19efec4d2cfcf48207ad6d7a05a4e64c990"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\",\"age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr\",\"age1mrfjwn5r0v9zrvgv73fc5880svsky436wp2ygvw6lts5hx8xwavs6vmkcy\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-duplicate-is-rejected",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "already_exists",
+            "ok": false,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkK",
+            "exists": true,
+            "op": "file",
+            "sha256": "1faea896ff26eaeaca334686704a553875194762a2496e52dedd45b21e49f8eb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-duplicate-uppercase-form",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "add",
+            "recipient": "AGE1MDWAVK4NRALSX6TE8UCVDENYXJAEPGDQPK8ZH6M4GLSNU064ECZSKCNG9Y"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "invalid",
+            "ok": false,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkK",
+            "exists": true,
+            "op": "file",
+            "sha256": "1faea896ff26eaeaca334686704a553875194762a2496e52dedd45b21e49f8eb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-rejects-malformed",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": ""
+          },
+          {
+            "op": "add",
+            "recipient": "not-a-recipient"
+          },
+          {
+            "op": "add",
+            "recipient": "age1notvalidbech32"
+          },
+          {
+            "op": "add",
+            "recipient": "AGE-SECRET-KEY-1QQQ"
+          },
+          {
+            "op": "exists"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "invalid",
+            "ok": false,
+            "op": "add"
+          },
+          {
+            "error_class": "invalid",
+            "ok": false,
+            "op": "add"
+          },
+          {
+            "error_class": "invalid",
+            "ok": false,
+            "op": "add"
+          },
+          {
+            "error_class": "invalid",
+            "ok": false,
+            "op": "add"
+          },
+          {
+            "exists": false,
+            "op": "exists"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-after-file-without-trailing-newline",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXk=",
+            "op": "seed"
+          },
+          {
+            "op": "add",
+            "recipient": "age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkKYWdlMXd4a255YXIyOWx1aG1sdGMzMjB3bmxsenhkN24wY2p2bGR4cWp1bnloOXUzbDRncGQza3E5cjRsZ3IK",
+            "exists": true,
+            "op": "file",
+            "sha256": "befa3bb193085ba0b97c08ba435e79487a55dc3d795563ccc72744c31a2db97f"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\",\"age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-duplicate-to-unterminated-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXk=",
+            "op": "seed"
+          },
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "already_exists",
+            "ok": false,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXk=",
+            "exists": true,
+            "op": "file",
+            "sha256": "9dc3a8a074ce0e8ae8718b96246d238b5e7ec4c9bc9f1dc1629ee862d1bda294"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-after-comment-only-file-without-newline",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "IyB2YXVsdCByZWNpcGllbnRz",
+            "op": "seed"
+          },
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "IyB2YXVsdCByZWNpcGllbnRzCmFnZTFtZHdhdms0bnJhbHN4NnRlOHVjdmRlbnl4amFlcGdkcXBrOHpoNm00Z2xzbnUwNjRlY3pza2NuZzl5Cg==",
+            "exists": true,
+            "op": "file",
+            "sha256": "a15539e7540178e1c5095b9af33f4cf7d3bd79b6852ea3093b47cf76521f3202"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-after-malformed-line-without-newline",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "bm90LWEtcmVjaXBpZW50",
+            "op": "seed"
+          },
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "bm90LWEtcmVjaXBpZW50CmFnZTFtZHdhdms0bnJhbHN4NnRlOHVjdmRlbnl4amFlcGdkcXBrOHpoNm00Z2xzbnUwNjRlY3pza2NuZzl5Cg==",
+            "exists": true,
+            "op": "file",
+            "sha256": "419d237e0c3537ea559727bca7cd0d5cdb16615aa249aadf22550961247ba06f"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"not-a-recipient\",\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-to-existing-empty-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "",
+            "op": "seed"
+          },
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkK",
+            "exists": true,
+            "op": "file",
+            "sha256": "1faea896ff26eaeaca334686704a553875194762a2496e52dedd45b21e49f8eb"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-after-blank-line",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkKCg==",
+            "op": "seed"
+          },
+          {
+            "op": "add",
+            "recipient": "age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkKCmFnZTF3eGtueWFyMjlsdWhtbHRjMzIwd25sbHp4ZDduMGNqdmxkeHFqdW55aDl1M2w0Z3BkM2txOXI0bGdyCg==",
+            "exists": true,
+            "op": "file",
+            "sha256": "39b4fa2d10ba2d816b55ab1a74de1a5cee543b7bf4b64e52e02c7900cd0b3973"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/load-skips-comments-and-blanks",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "IyBoZWFkZXIKCiAgYWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkgIAoKIyB0cmFpbGluZyBjb21tZW50CmFnZTF3eGtueWFyMjlsdWhtbHRjMzIwd25sbHp4ZDduMGNqdmxkeHFqdW55aDl1M2w0Z3BkM2txOXI0bGdyCg==",
+            "op": "seed"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\",\"age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/load-missing-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "exists"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "exists": false,
+            "op": "exists"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/load-comment-only-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "IyBvbmx5IGEgY29tbWVudAo=",
+            "op": "seed"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "null"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/load-empty-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "",
+            "op": "seed"
+          },
+          {
+            "op": "exists"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "exists": true,
+            "op": "exists"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "null"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/load-keeps-invalid-lines-out-of-the-list",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkKbm90LWEtcmVjaXBpZW50Cg==",
+            "op": "seed"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\",\"not-a-recipient\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-existing",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "add",
+            "recipient": "age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr"
+          },
+          {
+            "op": "remove",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "YWdlMXd4a255YXIyOWx1aG1sdGMzMjB3bmxsenhkN24wY2p2bGR4cWp1bnloOXUzbDRncGQza3E5cjRsZ3IK",
+            "exists": true,
+            "op": "file",
+            "sha256": "0631843ce03ac756a4c84cd09b291bc1afabba683124dfbd656ff979afdf79db"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-last-recipient",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "remove",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "",
+            "exists": true,
+            "op": "file",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "null"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-from-missing-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "remove",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "exists"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "not_found",
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "exists": false,
+            "op": "exists"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-unknown-recipient",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "remove",
+            "recipient": "age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "not_found",
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkK",
+            "exists": true,
+            "op": "file",
+            "sha256": "1faea896ff26eaeaca334686704a553875194762a2496e52dedd45b21e49f8eb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-rejects-malformed-argument",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "remove",
+            "recipient": "not-a-recipient"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "invalid",
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkK",
+            "exists": true,
+            "op": "file",
+            "sha256": "1faea896ff26eaeaca334686704a553875194762a2496e52dedd45b21e49f8eb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-preserves-comments-blanks-and-junk",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "IyBoZWFkZXIKCmFnZTFtZHdhdms0bnJhbHN4NnRlOHVjdmRlbnl4amFlcGdkcXBrOHpoNm00Z2xzbnUwNjRlY3pza2NuZzl5Cm5vdC1hLXJlY2lwaWVudAphZ2Uxd3hrbnlhcjI5bHVobWx0YzMyMHdubGx6eGQ3bjBjanZsZHhxanVueWg5dTNsNGdwZDNrcTlyNGxncgojIHRhaWwK",
+            "op": "seed"
+          },
+          {
+            "op": "remove",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "IyBoZWFkZXIKCm5vdC1hLXJlY2lwaWVudAphZ2Uxd3hrbnlhcjI5bHVobWx0YzMyMHdubGx6eGQ3bjBjanZsZHhxanVueWg5dTNsNGdwZDNrcTlyNGxncgojIHRhaWwK",
+            "exists": true,
+            "op": "file",
+            "sha256": "b13a8f3a2705b9e8720b51d9e9d7d3913f9cce1799153482be94ac0ef279de42"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"not-a-recipient\",\"age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-accepts-uppercase-argument",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "op": "add",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "remove",
+            "recipient": "AGE1MDWAVK4NRALSX6TE8UCVDENYXJAEPGDQPK8ZH6M4GLSNU064ECZSKCNG9Y"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "error_class": "invalid",
+            "ok": false,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkK",
+            "exists": true,
+            "op": "file",
+            "sha256": "1faea896ff26eaeaca334686704a553875194762a2496e52dedd45b21e49f8eb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/remove-removes-every-duplicate-line",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkKYWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkKYWdlMXd4a255YXIyOWx1aG1sdGMzMjB3bmxsenhkN24wY2p2bGR4cWp1bnloOXUzbDRncGQza3E5cjRsZ3IK",
+            "op": "seed"
+          },
+          {
+            "op": "remove",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "YWdlMXd4a255YXIyOWx1aG1sdGMzMjB3bmxsenhkN24wY2p2bGR4cWp1bnloOXUzbDRncGQza3E5cjRsZ3IK",
+            "exists": true,
+            "op": "file",
+            "sha256": "0631843ce03ac756a4c84cd09b291bc1afabba683124dfbd656ff979afdf79db"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/crlf-file-loads-without-carriage-returns",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "IyBoZWFkZXINCmFnZTFtZHdhdms0bnJhbHN4NnRlOHVjdmRlbnl4amFlcGdkcXBrOHpoNm00Z2xzbnUwNjRlY3pza2NuZzl5DQphZ2Uxd3hrbnlhcjI5bHVobWx0YzMyMHdubGx6eGQ3bjBjanZsZHhxanVueWg5dTNsNGdwZDNrcTlyNGxncg0K",
+            "op": "seed"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y\",\"age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/crlf-file-remove",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkNCmFnZTF3eGtueWFyMjlsdWhtbHRjMzIwd25sbHp4ZDduMGNqdmxkeHFqdW55aDl1M2w0Z3BkM2txOXI0bGdyDQo=",
+            "op": "seed"
+          },
+          {
+            "op": "remove",
+            "recipient": "age1mdwavk4nralsx6te8ucvdenyxjaepgdqpk8zh6m4glsnu064eczskcng9y"
+          },
+          {
+            "op": "file"
+          },
+          {
+            "op": "load"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "remove"
+          },
+          {
+            "bytes_b64": "YWdlMXd4a255YXIyOWx1aG1sdGMzMjB3bmxsenhkN24wY2p2bGR4cWp1bnloOXUzbDRncGQza3E5cjRsZ3INCg==",
+            "exists": true,
+            "op": "file",
+            "sha256": "a24b87e152f9dca13b3488bac1058acd2d6e4080cb21d1dc69cb59a7beeb7568"
+          },
+          {
+            "ok": true,
+            "op": "load",
+            "recipients": "[\"age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients/add-to-crlf-file",
+      "seam": "PAIRING-001",
+      "input": {
+        "ops": [
+          {
+            "data_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkNCg==",
+            "op": "seed"
+          },
+          {
+            "op": "add",
+            "recipient": "age1wxknyar29luhmltc320wnllzxd7n0cjvldxqjunyh9u3l4gpd3kq9r4lgr"
+          },
+          {
+            "op": "file"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "op": "seed"
+          },
+          {
+            "error_class": "",
+            "ok": true,
+            "op": "add"
+          },
+          {
+            "bytes_b64": "YWdlMW1kd2F2azRucmFsc3g2dGU4dWN2ZGVueXhqYWVwZ2RxcGs4emg2bTRnbHNudTA2NGVjenNrY25nOXkNCmFnZTF3eGtueWFyMjlsdWhtbHRjMzIwd25sbHp4ZDduMGNqdmxkeHFqdW55aDl1M2w0Z3BkM2txOXI0bGdyCg==",
+            "exists": true,
+            "op": "file",
+            "sha256": "4e3afd3f63251d1f7f934b861fa5c65d71716131740226555250120f76740251"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recipients-layout/created-by-add-recipient",
+      "seam": "PAIRING-001",
+      "input": {
+        "operation": "AddRecipient into an empty vault directory"
+      },
+      "expected": {
+        "entries": [
+          "file:recipients.txt"
+        ]
+      }
+    },
+    {
+      "id": "recipients-modes/created-by-add-recipient",
+      "seam": "PAIRING-001",
+      "input": {
+        "operation": "AddRecipient into a vault directory with no recipients.txt"
+      },
+      "expected": {
+        "file_mode": "0600"
+      }
+    },
+    {
+      "id": "registry-layout/created-by-add-device",
+      "seam": "PAIRING-001",
+      "input": {
+        "operation": "AddDevice into an empty vault directory"
+      },
+      "expected": {
+        "entries": [
+          "dir:.symvault",
+          "file:.symvault/devices.json"
+        ]
+      }
+    },
+    {
+      "id": "registry-modes/created-by-add-device",
+      "seam": "PAIRING-001",
+      "input": {
+        "operation": "AddDevice into an empty vault directory"
+      },
+      "expected": {
+        "dir_mode": "0700",
+        "file_mode": "0600"
+      }
+    }
+  ],
+  "scope": {
+    "artifact_bytes": "byte contract: json.MarshalIndent with two-space indent, Go HTML escaping, and RFC3339Nano times",
+    "device_sessions": "out of scope here: DeviceSessionStore belongs to APPROVAL-001 under RUST-011, against its own advanced oracle a518124f",
+    "expiry_clock": "wall-clock independent: expiry is expressed through the exported pairing.TokenTTL, never by sleeping, so --check is not timing dependent",
+    "parse_errors": "semantic contract: accept/reject plus parsed fields; Go error strings are recorded for reference only and are not a Rust parity target",
+    "recipient_errors": "semantic contract: recipients operations are frozen by error class (already_exists, not_found, invalid), never by Go error text",
+    "reencryption": "out of scope here: new-recipient re-encryption on `device accept` is covered by CRYPTO-004 and is not re-frozen by this generator",
+    "registry_modes": "every *-modes group records POSIX permission bits and is compared on Unix runners only; the case identity is still checked on Windows, so a group cannot be dropped unnoticed",
+    "registry_paths": "no absolute path is frozen: the registry cases record devices.json bytes and returned values, which are identical on every platform",
+    "token_generation": "not a byte contract: GenerateToken draws from crypto/rand; only its shape (32 base32-hex characters) and ValidatePairingToken acceptance are frozen"
+  }
+}

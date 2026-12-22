@@ -1,0 +1,86 @@
+.nh
+.TH "SYMVAULT" "1" "Sep 2026" "Symaira Vault" "Symaira Vault Manual"
+
+.SH NAME
+symvault-device-join - Join an existing vault as a new device
+
+
+.SH SYNOPSIS
+\fBsymvault device join <remote-url> <token> [flags]\fP
+.br
+\fBsymvault device join --pairing-file <path> <token> [flags]\fP
+
+
+.SH DESCRIPTION
+Join an existing vault using the token produced by \fBsymvault device pair\fP.
+Git join clones the vault, reads an encrypted invitation and checks out its
+authenticated vault branch, not the remote default. It reports success only
+after the encrypted response commit is pushed and read back from origin.
+A missing branch or an old invitation without a branch is refused.
+If response delivery cannot be verified, keep the local vault and check origin
+before retrying with a new invitation.
+
+.PP
+For file transport, transfer the invitation securely to the joining device. Join
+creates a new device identity and prints the path to its response artifact.
+Copy that artifact to \fB.symvault/pairing/\fP in the accepting vault, then
+run \fBsymvault device accept <token>\fP on the existing device to re-encrypt
+the entries for the new device. Update the accepting device first so it
+recognizes response filenames that use a digest instead of the token.
+
+
+.SH OPTIONS
+\fB-h\fP, \fB--help\fP[=false]
+	help for join
+
+.PP
+\fB--name\fP=""
+	Name for this device (defaults to hostname)
+
+.PP
+\fB--pairing-file\fP=""
+	Path to the invitation artifact produced by 'device pair'
+
+
+.SH OPTIONS INHERITED FROM PARENT COMMANDS
+\fB--color\fP="auto"
+	When to emit ANSI color: auto, always, never
+
+.PP
+\fB--json\fP[=false]
+	Output format shorthand for --output json; overrides --output when both are specified
+
+.PP
+\fB--no-pipe-warning\fP[=false]
+	suppress 'reading from non-TTY' warning when piping secrets
+
+.PP
+\fB--output\fP="text"
+	Output format (text, json, yaml)
+
+.PP
+\fB--profile\fP=""
+	use a named vault profile
+
+.PP
+\fB--quiet\fP[=false]
+	suppress non-error output
+
+.PP
+\fB--theme\fP=""
+	Color preset: default, highcontrast, colorblind (or SYMVAULT_THEME)
+
+.PP
+\fB--vault\fP="~/.symvault"
+	path to the password vault
+
+
+.SH EXAMPLE
+.EX
+  symvault device join git@example.org:vault.git <token>
+  symvault device join --pairing-file ./invitation.json <token>
+.EE
+
+
+.SH SEE ALSO
+\fBsymvault-device(1)\fP

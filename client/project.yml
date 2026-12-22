@@ -1,0 +1,284 @@
+name: Symvault
+options:
+  bundleIdPrefix: com.symaira
+  developmentLanguage: en
+  deploymentTarget:
+    macOS: "14.0"
+    iOS: "17.0"
+  xcodeVersion: "26.0"
+  generateEmptyDirectories: false
+  groupSortPosition: top
+  # Icon Composer bundles are file wrappers; do not recurse into icon.json/assets.
+  fileTypes:
+    "icon":
+      file: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  SymvaultClient:
+    path: "."
+  # Same exact pin as Package.swift; the iOS app imports SymairaTheme itself.
+  symaira-corekit:
+    url: https://github.com/danieljustus/symaira-corekit.git
+    exactVersion: 0.31.2
+  Yams:
+    url: https://github.com/jpsim/Yams.git
+    exactVersion: 5.4.0
+
+targets:
+  Symvault:
+    type: application
+    platform: macOS
+    deploymentTarget:
+      macOS: "14.0"
+    dependencies:
+      - package: SymvaultClient
+        product: SymvaultFeature
+      # In-app update check (#1669): the app links AppUpdateChecker and
+      # UpdateApplier from the already pinned corekit package.
+      - package: symaira-corekit
+        product: SymairaUpdateCheck
+    sources:
+      - path: Sources/SymvaultApp
+      - path: AppIcon.icon
+    preBuildScripts:
+      - name: Verify approved Vault icon
+        script: |
+          "${SRCROOT}/../scripts/verify-vault-icon.sh" --source-only
+        basedOnDependencyAnalysis: false
+    entitlements:
+      path: Symvault.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.symaira.vault
+        PRODUCT_NAME: Symaira Vault
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_HARDENED_RUNTIME: true
+        COMBINE_HIDPI_IMAGES: true
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Symaira Vault
+        INFOPLIST_KEY_CFBundleName: Symaira Vault
+        INFOPLIST_KEY_CFBundleIconName: AppIcon
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Symvault-Info.plist
+      properties:
+        # English and German; the app follows the system language.
+        CFBundleLocalizations: [en, de]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Credential Intake
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.plain-text
+              - public.json
+              - public.data
+              - net.daringfireball.markdown
+              - public.jpeg
+              - public.png
+              - com.adobe.pdf
+              - public.certificate
+              - public.x509-certificate
+              - com.apple.pkcs12
+            CFBundleTypeIconFiles: []
+        # Text selected in any app: right click > Services (#1605). The handler
+        # is IntakeAppDelegate.addSelectionToVault.
+        NSServices:
+          - NSMenuItem:
+              default: Add to Symaira Vault
+            NSMessage: addSelectionToVault
+            NSPortName: Symaira Vault
+            NSSendTypes:
+              - public.utf8-plain-text
+              - NSStringPboardType
+    postBuildScripts:
+      - name: Embed symvault Engine
+        script: |
+          SRC="${PROJECT_DIR}/../symvault"
+          DST="${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/Resources"
+          if [ -f "$SRC" ]; then
+            mkdir -p "$DST"
+            cp "$SRC" "$DST/symvault"
+            chmod +x "$DST/symvault"
+            echo "Embedded symvault into $DST/symvault"
+          elif [ "$CONFIGURATION" = "Release" ]; then
+            echo "error: symvault not found at $SRC — run 'cargo build --release -p symvault-cli --locked && cp target/release/symvault symvault' first"
+            exit 1
+          else
+            echo "warning: symvault not found at $SRC — run 'cargo build -p symvault-cli --locked && cp target/debug/symvault symvault' first"
+          fi
+        runOnlyWhenInstalling: false
+        basedOnDependencyAnalysis: false
+
+  SymvaultIOSApp:
+    type: application
+    platform: iOS
+    deploymentTarget:
+      iOS: "17.0"
+    dependencies:
+      - package: SymvaultClient
+        product: SymvaultFeature
+      # MobileVaultCore.swift imports the Rust core wrapper directly.
+      - package: SymvaultClient
+        product: SymvaultFFI
+      - package: symaira-corekit
+        product: SymairaTheme
+      - package: Yams
+      - sdk: LocalAuthentication.framework
+      - sdk: Security.framework
+      - sdk: VisionKit.framework
+      - sdk: CryptoKit.framework
+    sources:
+      - path: Sources/SymvaultIOS
+      - path: AppIcon.icon
+    preBuildScripts:
+      - name: Verify approved Vault icon
+        script: |
+          "${SRCROOT}/../scripts/verify-vault-icon.sh" --source-only
+        basedOnDependencyAnalysis: false
+    entitlements:
+      path: SymvaultIOS.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.symaira.vault.ios
+        PRODUCT_MODULE_NAME: SymvaultIOS
+        PRODUCT_NAME: Symaira Vault
+        DEVELOPMENT_TEAM: M4744F3TAA
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_KEY_CFBundleDisplayName: Symaira Vault
+        INFOPLIST_KEY_CFBundleName: Symaira Vault
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: NO
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: "Symaira Vault uses the camera to scan a pairing QR code shown on your Mac."
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Symaira Vault uses Face ID to unlock your device identity and approve each vault value you show or copy, each TOTP code, and agent approval decisions."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Symaira Vault connects to your Mac on the local network to pair as an approval device and to check for pending approval requests."
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # SymvaultFFI.xcframework (Rust core, ADR 0031) has no Intel simulator
+        # slice; a generic iOS Simulator build must not try x86_64.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        ENABLE_HARDENED_RUNTIME: NO
+    info:
+      path: SymvaultIOS-Info.plist
+      properties:
+        CFBundleDisplayName: $(PRODUCT_NAME)
+        # English and German; the app follows the system language.
+        CFBundleLocalizations: [en, de]
+        # Only standard encryption (age/X25519, AES-GCM in the Rust core) to
+        # protect the user's own data: exempt (owner decision 2026-11-17).
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleIconName: AppIcon
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSCameraUsageDescription: "Symaira Vault uses the camera to scan a pairing QR code shown on your Mac."
+        NSFaceIDUsageDescription: "Symaira Vault uses Face ID to unlock your device identity and approve each vault value you show or copy, each TOTP code, and agent approval decisions."
+        NSLocalNetworkUsageDescription: "Symaira Vault connects to your Mac on the local network to pair as an approval device and to check for pending approval requests."
+        # #1614: the Mac advertises _symvault._tcp while its "Pair iPhone" sheet
+        # is open; the iPhone lists discovered Macs and fills in host and port
+        # only (the one-time code and the pinned fingerprint still come from the
+        # pairing payload).
+        NSBonjourServices:
+          - _symvault._tcp
+        # #1681: one background refresh poll so a pending request also reaches
+        # the user when the app is not in the foreground (no APNs).
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.symaira.vault.ios.approvals-refresh
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+
+  # Hosted unit tests: device destinations refuse tool-hosted (package
+  # scheme) tests, and the keychain tests need the signed app's entitlements
+  # (unhosted runs fail with -34018). Same sources as the package test target.
+  SymvaultIOSAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget:
+      iOS: "17.0"
+    sources:
+      - path: Tests/SymvaultIOSTests
+    dependencies:
+      - target: SymvaultIOSApp
+      - package: SymvaultClient
+        product: SymvaultFFI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.symaira.vault.ios.tests
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SYMVAULT_APP_HOSTED_TESTS"
+        # The host's PRODUCT_NAME differs from its target name.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Symaira Vault.app/Symaira Vault"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        DEVELOPMENT_TEAM: M4744F3TAA
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+
+  # #1664: unhosted iOS test bundle for an iOS Simulator. The app-hosted bundle
+  # above needs the signed host app: its Keychain cases rely on the app's
+  # entitlements (-34018 without them) and its tI9 case reads the host bundle's
+  # NSFaceIDUsageDescription. This target links the SymvaultIOS package module
+  # instead, needs no signing and no host app, and therefore runs in CI on the
+  # simulator. It compiles the same sources without
+  # SYMVAULT_APP_HOSTED_TESTS, which keeps out exactly the cases that need the
+  # host (SimulatorIdentityKeychainTests, VaultStoreS6cTests and the tI5/tI9/tI10
+  # in VaultApprovalServiceTests).
+  #
+  # The CI job `ios-vaultcore` runs this scheme with
+  # `-only-testing:…/MobileVaultCoreTests -only-testing:…/VaultApprovalServiceTests`:
+  # those hold the vault-path tests that are skipped under `swift test` on
+  # macOS (ADR 0060 round 5, docs/access-approval.md row 22). The Keychain-backed
+  # suites compiled into this bundle (ApprovalSessionStoreTests,
+  # ApprovalsStoreTests) cannot run unhosted — a test bundle without the app's
+  # entitlements gets -34018 on the iOS Keychain — and keep running in
+  # SymvaultIOSAppTests and under `swift test`.
+  SymvaultIOSTestsSimulator:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget:
+      iOS: "17.0"
+    sources:
+      - path: Tests/SymvaultIOSTests
+    dependencies:
+      - package: SymvaultClient
+        product: SymvaultIOS
+      - package: SymvaultClient
+        product: SymvaultFFI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.symaira.vault.ios.tests.simulator
+        GENERATE_INFOPLIST_FILE: YES
+        # SymvaultFFI.xcframework (Rust core, ADR 0031) has no Intel simulator
+        # slice; a generic iOS Simulator build must not try x86_64.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+
+schemes:
+  SymvaultIOSApp:
+    build:
+      targets:
+        SymvaultIOSApp: all
+    test:
+      targets:
+        - SymvaultIOSAppTests
+  # The CI job `ios-vaultcore` runs this scheme on the simulator:
+  #   xcodebuild test -scheme SymvaultIOSTestsSimulator \
+  #     -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+  SymvaultIOSTestsSimulator:
+    build:
+      targets:
+        SymvaultIOSTestsSimulator: all
+    test:
+      targets:
+        - SymvaultIOSTestsSimulator

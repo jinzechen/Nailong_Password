@@ -1,0 +1,65 @@
+{
+  "oracle": {
+    "commit": "58d978bb53a1dc6257b3a0e3154f7bd29fdd3fd9",
+    "binary": "go build with main.version set by ldflags",
+    "go_version": "go1.26.6",
+    "captured": "2026-10-28",
+    "source_files": [
+      "main.go",
+      "cmd/admin/update.go",
+      "internal/update/checker.go",
+      "internal/cli/version.go",
+      "internal/config/schema.go",
+      "go.mod",
+      "go.sum"
+    ],
+    "source_digest": "6a4834888389da81213e26589b21ca879d9f9f35b38d324b558619ce5162c395",
+    "corekit_pin": "github.com/danieljustus/symaira-corekit v0.18.2",
+    "env": "throwaway HOME and XDG_CACHE_HOME, future-dated Go update cache",
+    "generator_files": [
+      "scripts/rust-port/refresh-update-fixtures.py"
+    ],
+    "generator_digest": "042a20f44f6b88120cc2b1ceee64700b16c39ff989e4f4f674714c5891bfdf54",
+    "generated_on": "darwin",
+    "source_pin_digest": "2c84b63bb3fa64da87573a7734a7141a1087b09819deb68e7612fcef0b2ace98",
+    "corekit_sum": "h1:Nl05PxfSrYJ5njEbdmqFHSQRtKlK6aj8HsOJReC15dY="
+  },
+  "cases": [
+    {
+      "id": "apply-preview-update-text",
+      "version": "1.0.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": false,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Update available: 1.0.0 -> 1.5.0 (use --dry-run to preview)\n"
+    },
+    {
+      "id": "apply-preview-update-json",
+      "version": "1.0.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": true,
+      "exit": 0,
+      "stdout": "{\n  \"method\": \"\",\n  \"old_version\": \"1.0.0\",\n  \"new_version\": \"1.5.0\",\n  \"binary_path\": \"\",\n  \"dry_run\": true\n}\n",
+      "stderr": ""
+    },
+    {
+      "id": "apply-preview-current-text",
+      "version": "1.5.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": false,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Symaira Vault is up to date (1.5.0).\n"
+    },
+    {
+      "id": "apply-preview-current-json",
+      "version": "1.5.0",
+      "cache": "{\"Timestamp\":\"2099-01-01T00:00:00Z\",\"Release\":{\"TagName\":\"v1.5.0\",\"Body\":\"\",\"HTMLURL\":\"https://github.com/danieljustus/symaira-vault/releases/tag/v1.5.0\",\"Assets\":[]}}",
+      "json": true,
+      "exit": 0,
+      "stdout": "{\n  \"method\": \"\",\n  \"old_version\": \"1.5.0\",\n  \"new_version\": \"1.5.0\",\n  \"binary_path\": \"\",\n  \"dry_run\": true\n}\n",
+      "stderr": ""
+    }
+  ]
+}

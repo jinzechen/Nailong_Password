@@ -1,0 +1,1002 @@
+#!/usr/bin/env python3
+"""Real native MCP CLI/profile discovery and call-time authorization comparison."""
+import argparse
+import base64
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mcp_oracle import CONTRACT, HISTORICAL, ORDERED, tool_environment
+
+if sys.flags.optimize:
+    raise SystemExit('Parity acceptance requires unoptimized Python; remove -O / PYTHONOPTIMIZE.')
+
+ROOT = Path(__file__).resolve().parents[2]
+ORACLE = HISTORICAL
+CANARIES = ['public-mcp-secret-6af2', 'public-nested-secret-88d1']
+UNICODE_FIXTURE = 'public-fixture-user\u2028line\u2029paragraph'
+# v1 S7 (ADR 0044 rows 1-2): a value read that received no approved call is refused by the capability every value
+# handler now reads through — crates/symvault-mcp/src/call.rs (`ValueRelease::Missing::require`), with the approval
+# itself owned by crates/symvault-core/src/gate (`ValueGate::require`). Go answered the pre-gate prompt refusal
+# "get_entry_value requires approval but no interactive approval is available"; ADR 0044 row 4 keeps pre-gate
+# refusals only for the handlers it lists, and get_entry_value's is now the capability refusal below.
+LEGACY_VALUE_REFUSAL = ('get_entry_value requires an approved call: value access on this vault needs an approval '
+                        '(design \u00a75.4)')
+
+
+def run(args, cwd, env, data=b'', timeout=120):
+    return subprocess.run([str(a) for a in args], cwd=cwd, env=env, input=data,
+                          capture_output=True, timeout=timeout)
+
+
+def checked(args, cwd=ROOT, env=None, timeout=120):
+    r = run(args, cwd, env or os.environ.copy(), timeout=timeout)
+    if r.returncode:
+        raise RuntimeError(f'{args[0]} failed ({r.returncode}): '+r.stderr.decode(errors='replace')[-2000:])
+    return r.stdout
+
+
+def isolated(home):
+    env = tool_environment(os.environ)
+    env.update(HOME=str(home), USERPROFILE=str(home), XDG_CONFIG_HOME=str(home/'config'),
+               XDG_DATA_HOME=str(home/'data'), XDG_CACHE_HOME=str(home/'cache'),
+               SYMVAULT_VAULT=str(home/'vault'), SYMVAULT_TEST_KEYRING='memory',
+               SYMVAULT_SECUREUI='none', SYMVAULT_PASSPHRASE='correct horse battery staple',
+               SYMVAULT_ALLOW_ENV_PASSPHRASE='1', SYMVAULT_NO_ENV_WARNING='1', SYMVAULT_NO_NOTIFY='1',
+               CI='1', NO_COLOR='1', TZ='UTC')
+    return env
+
+
+# The executable name the recorded seed vaults allow for the real-child profiles. It is a recorded constant, not the
+# interpreter that happens to run the capture or the replay: the working copy a server is started on gets the running
+# interpreter's basename (use_running_interpreter), so the recording is independent of the Python minor.
+RECORDED_EXECUTABLE = 'python3.13'
+
+
+def use_running_interpreter(vault, name, executable=None):
+    """Point a real-child profile's allowedExecutables at the running interpreter, in this working copy only.
+
+    The recorded seed bytes (and their snapshot) stay as recorded; the copy a server runs on is rewritten after the
+    snapshot comparison. Exactly one occurrence must exist in a real-child profile and none in any other."""
+    executable = Path(sys.executable).name if executable is None else executable
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._+-]*', executable):
+        raise ValueError(f'interpreter name {executable!r} cannot be written into allowedExecutables')
+    path = Path(vault) / 'config.yaml'
+    text = path.read_text(encoding='utf-8')
+    marker = f'- {RECORDED_EXECUTABLE}\n'
+    expected = 1 if name.endswith('-real-child') else 0
+    if text.count(marker) != expected:
+        raise AssertionError((name, 'recorded allowedExecutables entries', text.count(marker), expected))
+    if expected and executable != RECORDED_EXECUTABLE:
+        path.write_text(text.replace(marker, f'- {executable}\n'), encoding='utf-8')
+
+
+# The recorded seed configs are the pre-gate Go product's configuration: none of them carries a `security` block. Since
+# v1 that means `required` on macOS (design §5.2/§8.1, ADR 0044) and `off` on Linux (D7), so on macOS every gated call
+# would answer `approval_unavailable` and the recorded handler behaviour — what this contract replays — could not be
+# compared at all. The frozen observation bytes stay as recorded; only the working copy a server runs on carries the
+# documented gate-off agent vault (`security.value_approval: off`, design §5.7), exactly as
+# `cli::mcp_authz_matrix::project_gate_off` writes it for the same Go recording (ADR 0040, S5 divergence row 1: "a
+# replay of a Go recording that prints a value can only run against a vault whose own config says value_approval: off").
+GATE_OFF_BLOCK = 'security:\n    value_approval: off\n'
+
+
+def project_gate_off(vault):
+    """Add the documented gate-off block to this working copy (the recorded seed file is never changed)."""
+    path = Path(vault) / 'config.yaml'
+    text = path.read_text(encoding='utf-8')
+    if 'security:' in text:
+        raise AssertionError((str(vault), 'recorded seed config already carries a security block'))
+    path.write_text(text + GATE_OFF_BLOCK, encoding='utf-8')
+
+
+def assert_gate_off(binary, home, env):
+    """`doctor` must resolve the projected vault to `off` before any replay (ADR 0040, S5 divergence row 1)."""
+    result = run([binary, 'doctor', '--json', '--no-network=true', '--only', 'security.value_approval'],
+                 home, env, timeout=120)
+    try:
+        rows = json.loads(result.stdout)['results']
+    except (ValueError, KeyError, TypeError):
+        raise AssertionError(('doctor --json did not report the vault checks', result.returncode,
+                              result.stdout[-2000:].decode(errors='replace')))
+    assert result.returncode == 0 and len(rows) == 1, ('doctor --only security.value_approval', result.returncode, rows)
+    row = rows[0]
+    assert row.get('id') == 'security.value_approval' and row.get('message', '').startswith('off'), \
+        ('projected gate-off block did not resolve to off', row)
+
+
+def profiles():
+    result = [('legacy', {})]
+    result += [('tier-'+tier, {'tier':tier}) for tier in ['read-only','standard','admin']]
+    result += [
+        ('admin-value-hidden', {'tier':'admin', 'exposeValueTools':False, 'approvalMode':'none', 'requireApproval':False}),
+        ('admin-value-visible', {'tier':'admin', 'exposeValueTools':True, 'approvalMode':'none', 'requireApproval':False}),
+        ('standard-command-override', {'tier':'standard', 'canRunCommands':True}),
+        ('readonly-capability-overrides', {'tier':'read-only', 'canRunCommands':True, 'canWrite':True,
+                                         'canReadValues':True, 'exposeValueTools':True, 'approvalMode':'none', 'requireApproval':False}),
+        ('admin-command-disabled', {'tier':'admin','canRunCommands':False}),
+        ('admin-tools-health-only', {'tier':'admin','allowed_tools':['health']}),
+        ('admin-tools-self-only', {'tier':'admin','allowed_tools':['health','symaira_whoami']}),
+        ('admin-api-explicit', {'tier':'admin','allowed_tools':['execute_api_request']}),
+        ('standard-no-value-capabilities', {'tier':'standard','canReadValues':False,'canUseClipboard':False,'canUseAutotype':False}),
+    ]
+    result += [('builtin-'+name, {'__builtin':name}) for name in
+               ['default','claude-code','codex','hermes','openclaw','opencode']]
+    result += [('tier-'+tier+'-real-child', {'tier':tier, 'canRunCommands':True,
+                'canReadValues':True, 'approvalMode':'none', 'requireApproval':False,
+                'exposeValueTools':True, 'allowedExecutables':[RECORDED_EXECUTABLE]})
+               for tier in ['read-only','standard','admin']]
+    # Go scope is a literal root/prefix, not a shell glob.
+    return [(name, dict(profile, allowedPaths=['public'])) for name,profile in result]
+
+
+def messages(home=None):
+    result = [(0, 'tools/list', {}),
+        (1,'initialize',{'protocolVersion':'2025-11-25','clientInfo':{'name':'public-fixture','version':'1'},'capabilities':{}}),
+        (2,'tools/list',{}),(3,'tools/list',{'include_all_tools':True}),(4,'ping',{})]
+    calls = [('symaira_whoami',{}),('symaira_search',{'intent':'','return':'names'}),
+        ('symaira_search',{'intent':'credential','return':'spec'}),
+        ('get_entry_value',{'path':'public/fixture','field':'password'}),
+        ('execute_api_request',{}),('run_command',{}),('execute_with_secret',{}),
+        ('delete_entry',{'path':'public/missing'}),('symaira_delete',{'path':'public/missing'}),
+        ('set_entry_field',{}),('secure_input',{}),('request_credential',{}),
+        ('generate_totp',{'path':'public/fixture'}),('fetch',{'id':'public/fixture'}),
+        ('public_unknown_tool',{})]
+    result += [(5+i,'tools/call',{'name':name,'arguments':args}) for i,(name,args) in enumerate(calls)]
+    if home is not None:
+        for i,tool in enumerate(['run_command','execute_with_secret'],start=20):
+            args = {'command':[sys.executable,str(home/'child.py'),str(home/(tool+'-marker.json'))],
+                    'working_dir':str(home),'timeout':10}
+            if tool=='run_command':
+                args['env'] = {'FIXTURE_TOKEN':'public/fixture.password'}
+            else:
+                args['secret_refs'] = ['op://vault/public/fixture/password']
+            result.append((i,'tools/call',{'name':tool,'arguments':args}))
+        # Observe execution before the value reads. Avoid manufacturing a
+        # read-then-execute tool-chain anomaly merely through fixture ordering.
+        result = result[:8] + result[20:] + result[9:12] + [result[8]] + result[12:20]
+    return result
+
+
+def semantic(value, home):
+    if isinstance(value,str):
+        value = value.replace(str(home),'__HOME__')
+        if value.startswith('<!-- DATA_'):
+            match = re.fullmatch(r'<!-- DATA_([0-9a-f]{16}) label=(token|password|username|command_output) -->([\s\S]*)<!-- /DATA_\1 -->', value)
+            assert match is not None, 'unpaired or malformed security data marker'
+            value = f'<!-- DATA___RANDOM_ID__ label={match[2]} -->{match[3]}<!-- /DATA___RANDOM_ID__ -->'
+        try:
+            nested = json.loads(value)
+        except (json.JSONDecodeError,ValueError):
+            return value
+        if isinstance(nested,(dict,list)):
+            return {'json_text':semantic(nested,home)}
+        return value
+    if isinstance(value,list):
+        return [semantic(v,home) for v in value]
+    if isinstance(value,dict):
+        if set(value)=={'exit_code','stdout','stderr','duration_ms'}:
+            assert type(value['duration_ms']) is int and 0 <= value['duration_ms'] < 120_000
+            value = dict(value,duration_ms='__MEASURED_DURATION_MS__')
+        return {k:semantic(v,home) for k,v in value.items()}
+    return value
+
+
+def protocol_bytes(r, home, name, implementation, agent):
+    stdout = r.stdout
+    raw = stdout.decode('utf-8')
+    assert not raw or stdout.endswith(b'\n'), (name,'unterminated stdout response')
+    frames = [json.loads(line.decode('utf-8')) for line in stdout[:-1].split(b'\n')] if stdout else []
+    assert all(isinstance(f,dict) and f.get('jsonrpc')=='2.0' for f in frames), (name,'non-protocol stdout')
+    stderr = r.stderr.decode('utf-8')
+    assert not any(c in stderr for c in CANARIES), (name,'credential in stderr')
+    # Actual Go off-hours alerts use the real UTC wall clock. Suppress only
+    # desktop UI through Go's supported opt-out; retain and validate every log.
+    pattern = (r'\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} WARN anomaly detected '
+               r'type=off_hours severity=low agent='+re.escape(agent)+
+               r'(?: path=public/(?:fixture|missing) request_id=[0-9a-f]{16})?'
+               r' description="Entry access during off-hours by agent '+re.escape(agent)+r'"')
+    # Both implementations run the same detector since PLATFORM-002 (ADR 0034
+    # item 29): the Rust port emits the identical off-hours line, so the same
+    # narrow allowance applies to it. Anything else on stderr still fails.
+    assert implementation in ('go','rust'), (name,'unknown implementation')
+    assert len(stderr)<65536 and all(re.fullmatch(pattern,line)
+                                  for line in stderr.splitlines()), (name,'unexpected stderr retained')
+    return raw, stderr, semantic(frames,home)
+
+
+def observe(binary, home, name, agent, implementation, observations):
+    (home/'child.py').write_text('import os,json,sys\nfrom pathlib import Path\n'
+        'value=os.environ.get("FIXTURE_TOKEN",os.environ.get("PUBLIC_FIXTURE_PASSWORD"))\n'
+        'assert value=="public-mcp-secret-6af2"\n'
+        'Path(sys.argv[1]).write_text(json.dumps({"received_expected_secret":True}))\n'
+        'print("public child completed "+value)\n'
+        'print("public child error stream "+value,file=sys.stderr)\n',encoding='utf-8')
+    requests = messages(home)
+    data = b''.join((json.dumps({'jsonrpc':'2.0','id':i,'method':m,'params':p})+'\n').encode() for i,m,p in requests)
+    r = run([binary,'--quiet','mcp','--stdio','--agent',agent],home,isolated(home),data)
+    retained = {'case':name,'exit':r.returncode,'stdout_raw':r.stdout.decode('utf-8',errors='replace'),
+                'stderr_raw':r.stderr.decode('utf-8',errors='replace'),
+                'stdin_raw':data.decode('utf-8'),'stdin_sha256':hashlib.sha256(data).hexdigest()}
+    observations.append(retained)
+    markers = {tool:json.loads((home/(tool+'-marker.json')).read_text())
+               if (home/(tool+'-marker.json')).exists() else None
+               for tool in ['run_command','execute_with_secret']}
+    retained['child_markers'] = markers
+    raw,stderr,frames = protocol_bytes(r,home,name,implementation,agent)
+    assert r.returncode == 0 and len(frames) == len(requests), (name,'native process did not produce every response')
+    assert [f.get('id') for f in frames] == [r[0] for r in requests], (name,'response ordering')
+    retained.update(stdout_raw=raw,stderr_raw=stderr,child_markers=markers,frames=frames,
+                    response_count=len(frames),stdout_is_only_protocol=True)
+    return retained
+
+
+def tool_error(frame_id, text):
+    return {'jsonrpc':'2.0','id':frame_id,'result':{
+        'content':[{'type':'text','text':text}],'isError':True}}
+
+
+def declared_profile_difference(profile, a, b, go_catalog_names):
+    frame_id = a['id']
+    requests = {i:p for i,m,p in messages(Path('__HOME__')) if m=='tools/call'}
+    name = requests.get(frame_id,{}).get('name')
+    allowed = profile.get('allowed_tools',[])
+    if allowed and frame_id in [0,2,3]:
+        expected = json.loads(json.dumps(a))
+        expected['result']['tools'] = [t for t in a['result']['tools'] if t['name'] in allowed]
+        assert b==expected, 'explicit allowlist discovery must retain exact permitted Go definitions'
+        return 'operator-allowlist-discovery'
+    if allowed and name and name not in allowed:
+        assert b==tool_error(frame_id,f'tool "{name}" is not allowed')
+        if frame_id==8:
+            assert all(c in json.dumps(a) for c in CANARIES), 'actual Go allowlist bypass control'
+        return 'operator-allowlist-call'
+    if allowed and name=='symaira_whoami':
+        expected = json.loads(json.dumps(a))
+        tools = expected['result']['content'][0]['text']['json_text']['tools']
+        prior_unavailable = {tool['name']:tool for tool in tools['unavailable']}
+        tools['available'] = [tool for tool in tools['available'] if tool in allowed]
+        tools['unavailable'] = [({'name':tool,'code':'blocked_by_agent','reason':f'tool "{tool}" is not allowed'}
+                                  if tool not in allowed else prior_unavailable[tool])
+                                for tool in go_catalog_names if tool not in tools['available']]
+        assert b==expected, 'complete restricted whoami must match actual Go registry and declared operator restriction'
+        return 'operator-allowlist-whoami'
+    if name=='symaira_delete' and profile.get('tier') in ['read-only','standard']:
+        required = 'standard' if profile['tier']=='read-only' else 'admin'
+        assert b==tool_error(frame_id,f'Tool "symaira_delete" requires tier "{required}"')
+        assert a in [tool_error(frame_id,'entry not found: public/missing'),
+                     {'jsonrpc':'2.0','id':frame_id,'error':{
+                         'code':-32603,'message':'delete operations not permitted for this agent'}}]
+        return 'canonical-delete-alias-tier'
+    if profile=={'allowedPaths':['public']} and name=='get_entry_value':
+        assert all(c in json.dumps(a) for c in CANARIES), 'actual legacy value-return control'
+        # v1 S7 (ADR 0044 rows 1-2): still refused, still no value bytes, same frame id, healthy stream — only the
+        # refusal text moved to the capability (LEGACY_VALUE_REFUSAL).
+        assert b==tool_error(frame_id,LEGACY_VALUE_REFUSAL)
+        assert not any(c in json.dumps(b) for c in CANARIES), 'actual legacy v1 value refusal releases nothing'
+        return 'legacy-missing-value-authorization'
+    if platform.system()=='Windows' and profile.get('tier')=='admin' and name in ['delete_entry','symaira_delete','execute_with_secret']:
+        operation = 'delete_entry' if name=='symaira_delete' else name
+        go_text = operation+' approval failed: failed to read from terminal: file type does not support deadline'
+        rust_text = operation+' requires approval but no TTY or GUI dialog available'
+        if operation=='execute_with_secret':
+            expected_go = {'jsonrpc':'2.0','id':frame_id,'error':{'code':-32603,'message':go_text}}
+            expected_rust = {'jsonrpc':'2.0','id':frame_id,'error':{'code':-32603,'message':rust_text}}
+        else:
+            expected_go,expected_rust = tool_error(frame_id,go_text),tool_error(frame_id,rust_text)
+        assert a==expected_go and b==expected_rust, 'both native headless approval denials must retain the exact error classification'
+        return 'windows-headless-approval-denial'
+    return None
+
+
+def hostile_inputs():
+    init = b'{"jsonrpc":"2.0","id":201,"method":"initialize"}\n'
+    ping = b'{"jsonrpc":"2.0","id":203,"method":"ping"}\n'
+    prefix = b'{"jsonrpc":"2.0","id":201,"method":"initialize","padding":"'
+    def padded(size):
+        return prefix+b'x'*(size-len(prefix)-2)+b'"}'
+    limit = 8*1024*1024
+    return [
+        ('unterminated',init[:-1]),('crlf',init.replace(b'\n',b'\r\n')+ping),
+        ('blank-line',b'\n'+init+ping),('null-frame',b'null\n'+init+ping),
+        ('nul-byte',b'{"jsonrpc":"2.0","id":202,"method":"p\x00ing"}\n'+init+ping),
+        ('two-objects-one-line',init[:-1]+ping+init+ping),
+        ('duplicate-envelope-id',init+b'{"jsonrpc":"2.0","id":202,"id":204,"method":"ping"}\n'+ping),
+        ('frame-exact-limit',padded(limit)+b'\n'+ping),
+        ('frame-over-limit',padded(limit+1)+b'\n'+init+ping),
+        ('unterminated-over-limit',padded(limit+1)),
+        ('depth-10000',b'{"jsonrpc":"2.0","id":201,"method":"initialize","padding":'+b'['*9999+b'0'+b']'*9999+b'}\n'+ping),
+        ('depth-10001',b'{"jsonrpc":"2.0","id":201,"method":"initialize","padding":'+b'['*10000+b'0'+b']'*10000+b'}\n'+init+ping),
+    ]
+
+
+def malformed_frame(frame, code, message):
+    assert frame.get('id') is None and set(frame).issubset({'jsonrpc','id','error'})
+    error = frame['error']
+    assert error['code']==code and error['message']==message
+    if 'data' in error:
+        assert isinstance(error['data'],str) and error['data']
+
+
+def compare_hostile(case, left, right, go_initialize_control):
+    a,b = left['frames'],right['frames']
+    assert len(a)==len(b), (case,'native hostile response count')
+    declarations = []
+    for index,(go_frame,rust_frame) in enumerate(zip(a,b,strict=True)):
+        if go_frame==rust_frame:
+            continue
+        decision = None
+        if case in {'blank-line','nul-byte','two-objects-one-line','depth-10001'} and index==0:
+            malformed_frame(go_frame,-32700,'Parse error')
+            malformed_frame(rust_frame,-32700,'Parse error')
+            decision = 'native-json-parser-diagnostic'
+        elif case=='duplicate-envelope-id' and index==1:
+            assert go_frame=={'jsonrpc':'2.0','id':204,'result':{}}
+            malformed_frame(rust_frame,-32700,'Parse error')
+            assert 'duplicate field' in rust_frame['error']['data']
+            decision = 'reject-duplicate-envelope-fields'
+        elif case=='frame-over-limit' and index==0:
+            assert go_frame==go_initialize_control, 'actual oversized Go initialization equals actual ordinary control'
+            malformed_frame(rust_frame,-32600,'MCP frame exceeds 8 MiB limit')
+            assert 'data' not in rust_frame['error']
+            decision = 'bounded-eight-mib-frame'
+        assert decision is not None, (case,index,'unexpected native hostile difference retained')
+        declarations.append({'case':case,'index':index,'go':go_frame,'rust':rust_frame,'decision':decision})
+    expected_counts = {'unterminated':0,'unterminated-over-limit':0,'crlf':2,
+                       'frame-exact-limit':2,'depth-10000':2}
+    assert len(a)==expected_counts.get(case,3), (case,'complete protocol recovery')
+    if a:
+        assert a[-1]==b[-1]=={'jsonrpc':'2.0','id':203,'result':{}}
+    return declarations
+
+
+def inventory(paths, root):
+    h = hashlib.sha256()
+    for p in paths:
+        h.update(p.encode()+b'\0'+(root/p).read_bytes()+b'\0')
+    return h.hexdigest()
+
+
+def vault_snapshot(root):
+    result = {}
+    for path in sorted(root.rglob('*')):
+        assert not path.is_symlink(), 'fixture must not follow a host symlink'
+        if path.is_file():
+            data = path.read_bytes()
+            entry = {'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+            if entry['sha256'] in _REBASED:
+                entry = dict(_REBASED[entry['sha256']])   # byte-identical copy of a registry we rebased: report the recorded bytes
+            result[path.relative_to(root).as_posix()] = entry
+    return result
+
+
+_REBASED = {}   # sha256 of a rebased token registry -> {'bytes', 'sha256'} of the recorded bytes it was rebased from
+
+
+# ---------------------------------------------------------------------------
+# Committed Go observations (replay without Go).
+#
+# Every http_*/mcp process contract compares a Rust binary run live against the Go half, which was recorded once from the
+# archived oracle (tag `legacy/go-oracle`, docs/rust-port/go-oracle-archive.md) into
+# scripts/rust-port/fixtures/go-observations/<contract>.<goos>.json. This tree has no capture mode and starts no Go
+# toolchain: a missing, foreign-OS, foreign-oracle or foreign-argument file is a failure, never a skip. To re-record,
+# check out the tag.
+#
+# What the recordings contain (normalised at capture time so two captures were byte-identical): fixed ports per
+# contract, the encrypted seed vault / TLS identities pinned in the file, measured wall-clock values replaced by the
+# midpoint of the bounds the comparison asserts (see bounded()), and per-run entropy the comparison never reads
+# byte-for-byte replaced by length-preserving deterministic placeholders.
+# ---------------------------------------------------------------------------
+GO_OBS_DIR = Path(os.environ.get('SYMVAULT_GO_OBSERVATIONS_DIR') or ROOT / 'scripts/rust-port/fixtures/go-observations')
+GO_OBS_SCHEMA = 1
+
+
+def native_goos():
+    return {'Darwin': 'darwin', 'Linux': 'linux', 'Windows': 'windows'}[platform.system()]
+
+
+def go_obs_path(contract, goos=None):
+    return GO_OBS_DIR / f'{contract}.{goos or native_goos()}.json'
+
+
+def canonical_json(value):
+    return json.dumps(value, indent=1, sort_keys=True, ensure_ascii=True) + '\n'
+
+
+DATE_HEADER = re.compile(rb'(?i)(\r?\n|^)(date: )[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT')
+LOG_TIMESTAMP = re.compile(rb'\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}')
+PEER_PORT = re.compile(rb'((?:remote=|from |->)\[?(?:127\.0\.0\.1|::1)\]?:)\d{5}')
+EPOCH_DATE = 'Thu, 01 Jan 1970 00:00:00 GMT'
+
+
+DATA_MARKER = re.compile(rb'(DATA_)[0-9a-f]{16}')
+
+
+OFF_HOURS_LINE = re.compile(rb'(?m)^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} WARN anomaly detected type=off_hours[^\n]*\n')
+REQUEST_ID = re.compile(rb'(request_id=)[0-9a-f]{16}')
+HEALTH_TIMESTAMP = re.compile(rb'("timestamp":")\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z')
+
+
+TOKEN_ID_BYTES = re.compile(rb'tok-\d{8}-[0-9a-f]{8}')
+
+
+def _normalize_bytes(raw):
+    raw = TOKEN_ID_BYTES.sub(b'tok-19700101-00000000', raw)
+    # The off-hours detector logs only outside UTC working hours: a time-of-day dependent line, not an observation.
+    raw = OFF_HOURS_LINE.sub(b'', raw)
+    raw = REQUEST_ID.sub(lambda m: m[1] + b'0' * 16, raw)
+    raw = HEALTH_TIMESTAMP.sub(lambda m: m[1] + b'1970-01-01T00:00:00Z', raw)
+    raw = DATA_MARKER.sub(lambda m: m[1] + b'0123456789abcdef', raw)
+    raw = DATE_HEADER.sub(lambda m: m[1] + m[2] + EPOCH_DATE.encode(), raw)
+    raw = LOG_TIMESTAMP.sub(b'1970/01/01 00:00:00', raw)
+    return PEER_PORT.sub(lambda m: m[1] + b'00000', raw)
+
+
+# What must never reach a committed observation: operator workstation paths and the random mkdtemp directories
+# of a capture (macOS /var/folders/.../T/<prefix>-<random>, Linux /tmp/<prefix>-<random>).
+OPERATOR_PATH = re.compile(rb'/Volumes/|/Users/|/var/folders/|/private/var/|/private/tmp/|/tmp/[A-Za-z0-9_.-]{4,}')
+# A capture home: the mkdtemp directory of a capture plus the per-fixture directory below it (seed, ttl-seed, ...).
+
+
+def operator_paths(data, depth=0):
+    """Distinct operator-path matches in bytes, in their base64 decodings and in gzip members (packed trees and
+    recorded bodies hold file contents as base64, possibly compressed, possibly nested)."""
+    found = {m.group(0).decode() for m in OPERATOR_PATH.finditer(data)}
+    if depth < 4:
+        for chunk in re.finditer(rb'[A-Za-z0-9+/]{16,}={0,2}', data):
+            raw = chunk.group(0)
+            try:
+                decoded = base64.b64decode(raw + b'=' * (-len(raw) % 4))
+            except ValueError:
+                continue
+            if decoded[:2] == b'\x1f\x8b':
+                try:
+                    decoded = gzip.decompress(decoded)
+                except (OSError, EOFError, zlib.error):
+                    pass
+            found |= {'base64:' + hit for hit in operator_paths(decoded, depth + 1)}
+    return sorted(found)
+
+
+# The oracle every committed observation is keyed to: a fixed commit sha, or (for the Go program that lives in this
+# repository as text) the sha-256 of that program. Never derived from the Go sources of the current checkout, so the
+# observations stay valid after the Go tree is gone.
+TOOLHASH_ORACLE = 'c069d3f2b17d704525cedc1bd42840cc6a3e9896'
+TIMESTAMP_ORACLE_SOURCE = ROOT / 'scripts/rust-port/go_timestamp_oracle.go.txt'
+
+
+def pinned_oracle(contract):
+    """The oracle id the committed observation of `contract` must carry."""
+    if contract == 'mcp-process':
+        return ORDERED
+    if contract == 'toolhash-process':
+        return TOOLHASH_ORACLE
+    if contract == 'timestamp-fixtures':
+        return 'go_timestamp_oracle.go.txt:' + hashlib.sha256(TIMESTAMP_ORACLE_SOURCE.read_bytes()).hexdigest()
+    return ORACLE
+
+
+def load_go_observations(contract, contract_args=None, oracle=None, required=True, goos=None):
+    """Return the committed document; missing/mismatched observations FAIL (never skip).
+
+    `oracle` defaults to the oracle pinned for this contract (pinned_oracle), so a generic caller loads
+    every observation without knowing which reference it was recorded against.
+
+    Integrity: this loader does not hash the file. The bytes are pinned by the repository's frozen-fixture manifest:
+    on the integration branch scripts/rust-port/fixtures/** is covered by testdata/port/FROZEN.sha256, verified by
+    scripts/rust-port/fixtures_verify.py (a sha256 manifest in which an unlisted file fails), which the port gate runs.
+    What the loader itself enforces is identity (schema, contract, goos, pinned oracle, arguments, canonical form) and
+    that no stray `<contract>.*.json` sits next to the recording (a leftover or misnamed capture is an error, not ignored).
+    """
+    oracle = oracle or pinned_oracle(contract)
+    known = {f'{contract}.{name}.json' for name in ('darwin', 'linux', 'windows')}
+    stray = sorted(p.name for p in GO_OBS_DIR.glob(f'{contract}.*.json') if p.name not in known)
+    assert not stray, (contract, 'unexpected observation files', stray)
+    path = go_obs_path(contract, goos)
+    if not path.is_file():
+        if not required:
+            return None
+        raise SystemExit(f'FAIL: no committed Go observations for {contract} on {native_goos()}: {path} '
+                         '(the recording is not in this tree: check out tag `legacy/go-oracle`, docs/rust-port/go-oracle-archive.md)')
+    raw = path.read_bytes()
+    document = json.loads(raw)
+    assert document.get('schema') == GO_OBS_SCHEMA, (contract, 'observation schema')
+    assert document['contract'] == contract and document['goos'] == (goos or native_goos()), (contract, 'observation identity')
+    assert document['oracle_commit'] == oracle, (contract, 'observation oracle commit')
+    assert contract_args is None or document['contract_args'] == contract_args, (contract, 'observation contract args',
+                                                                                  document['contract_args'], contract_args)
+    assert canonical_json(document).encode() == raw, (contract, 'observation file is not canonical')
+    document['data'] = restore_pairs(document['data'])
+    document['_path'] = str(path)
+    document['_sha256'] = hashlib.sha256(raw).hexdigest()
+    return document
+
+
+PAIR_LISTS = {'headers', 'headers_without_date'}
+TUPLE_ROWS = {'entries'}
+
+
+def restore_pairs(value):
+    """JSON turns the live (name, value) header tuples into lists; restore them so == against Rust holds."""
+    if isinstance(value, list):
+        return [restore_pairs(v) for v in value]
+    if isinstance(value, dict):
+        return {k: ([tuple(pair) for pair in v] if k in PAIR_LISTS and isinstance(v, list) and all(isinstance(p, list) and len(p) == 2 for p in v)
+                    else [tuple(e) for e in v] if k in TUPLE_ROWS and isinstance(v, list) and all(isinstance(e, list) for e in v)
+                    else restore_pairs(v)) for k, v in value.items()}
+    return value
+
+
+def add_replay_arguments(parser):
+    """The arguments of every replaying contract: the Rust binary under test and the receipt to write."""
+    parser.add_argument('--rust', type=Path, required=True)
+    parser.add_argument('--receipt', type=Path, required=True)
+
+
+def provenance(document):
+    return dict(path=Path(document['_path']).relative_to(ROOT).as_posix() if Path(document['_path']).is_relative_to(ROOT) else document['_path'],
+                sha256=document['_sha256'], goos=document['goos'], goarch=document['goarch'],
+                oracle_commit=document['oracle_commit'], go_version=document['go_version'],
+                normalization=document['normalization'])
+
+
+def unpack_tree(packed, root):
+    import base64
+    for name, entry in packed.items():
+        target = Path(root) / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(entry, dict):
+            data = (GO_OBS_DIR / 'blobs' / entry['blob']).read_bytes()
+            assert hashlib.sha256(data).hexdigest() == entry['blob'] and len(data) == entry['bytes'], ('observation blob corrupt', entry['blob'])
+            target.write_bytes(data)
+        else:
+            target.write_bytes(base64.b64decode(entry))
+        if target.name == 'mcp-tokens.json':
+            rebase_token_clock(target)
+    return Path(root)
+
+
+def rebase_token_clock(path, now=None):
+    """Shift a recorded token registry's timestamps so its newest `created_at` is `now`.
+
+    Tokens are issued with a relative lifetime (1 h by default), so a registry recorded at capture time would be expired
+    by the time it is replayed.  Every timestamp moves by the same offset: lifetimes and ordering are exactly the recorded
+    ones, only the absolute clock follows the replay (the live contracts also issued fresh tokens on every run).  The
+    committed observation keeps the original bytes; only the on-disk working copy is rebased.
+    """
+    import datetime as dt
+    original = Path(path).read_bytes()
+    document = json.loads(original)
+    stamp = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$')
+
+    def parse(text):
+        head, _, fraction = text[:-1].partition('.')
+        return dt.datetime.strptime(head, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=dt.timezone.utc) + dt.timedelta(microseconds=int((fraction + '000000')[:6]))
+    records = [record for record in (document.get('tokens') or {}).values() if isinstance(record, dict)]
+    created = [parse(record['created_at']) for record in records if isinstance(record.get('created_at'), str) and stamp.match(record['created_at'])]
+    if not created:
+        return
+    offset = (now or dt.datetime.now(dt.timezone.utc)) - max(created)
+    for record in records:
+        for key, value in list(record.items()):
+            if isinstance(value, str) and stamp.match(value):
+                record[key] = (parse(value) + offset).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+    rebased = (json.dumps(document, indent=2) + '\n').encode()
+    Path(path).write_bytes(rebased)
+    # vault_snapshot keeps reporting the recorded bytes for this untouched working copy (the seed-bytes assertion).
+    _REBASED[hashlib.sha256(rebased).hexdigest()] = dict(bytes=len(original), sha256=hashlib.sha256(original).hexdigest())
+
+
+def bounded(value, lower, upper, what):
+    """Assert a measured value inside the contract's bounds; record the bounds' midpoint."""
+    assert lower <= value <= upper, (what, value, lower, upper)
+    return (lower + upper) / 2
+
+
+def canonical_close(row):
+    """Record a slow peer's terminal state in its canonical form.
+
+    Go races a complete 400 JSON error against a bare close when the absolute read deadline expires,
+    and the peer sees EOF or a reset depending on scheduling. The comparison accepts every one of
+    those outcomes, so the recording is canonicalised to the bare EOF (the verdict was asserted on
+    the real outcome at capture time, before this call).
+    """
+    assert row['peer_terminal_observed'] and not row['forced_client_close']
+    row['received_base64'] = ''
+    row.pop('response', None)
+    row['termination'] = 'actual-empty-eof-or-reset'
+    row['peer_terminal_kind'] = 'eof'
+    row['sender_stop_reason'] = 'write-failed-after-peer-close:BrokenPipeError'
+    return row
+
+
+def replay_seed(data, key, seed_home):
+    """Replay counterpart: write the recorded seed vault, return its tokens."""
+    entry = data['seeds'][key]
+    Path(seed_home).mkdir(parents=True, exist_ok=True)
+    unpack_tree(entry['vault'], Path(seed_home) / 'vault')
+    return entry['tokens']
+
+
+# ---------------------------------------------------------------------------
+# Termination-signal engine (issue #1242, Unix only): one disposable HOME, one binary, one signal, synchronised on
+# observable readiness (never a bare sleep). The Go-vs-Rust signal suite that drove it against a live Go binary is
+# retired (the recorded Go half is signal-process-contract's observation); the engine stays for the drain contract
+# and its synthetic controls.
+# ---------------------------------------------------------------------------
+# Windows has no SIGQUIT; the table stays empty there and the module still imports.
+SIGNALS = [] if os.name == 'nt' else [('SIGINT', signal.SIGINT), ('SIGTERM', signal.SIGTERM), ('SIGQUIT', signal.SIGQUIT)]
+SIGNAL_STATES = ('idle', 'after-init', 'idle-stale-runtime')
+STALE_RUNTIME = {'.runtime-port': b'{"port":1,"bind":"127.0.0.1"}', '.runtime-tls-cert': b'{}'}
+# Files whose bytes differ between any two runs of the SAME implementation
+# (random key material, timestamps): only their existence is compared.
+RANDOM_CONTENT = {'vault/mcp-server.crt', 'vault/mcp-server.key', 'vault/mcp-server.enroll-secret',
+                  'vault/audit-auth-failures.log', 'vault/audit-token-cleanup.log'}
+STDIO_INITIALIZE = (b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25",'
+                    b'"clientInfo":{"name":"public-fixture","version":"1"},"capabilities":{}}}\n')
+HTTP_BINDING_MARKER = b'without TLS; bearer tokens travel in cleartext'
+
+
+class PipeCapture:
+    """Drain both pipes of an owned child into bounded buffers."""
+    LIMIT = 1024 * 1024
+
+    def __init__(self, process):
+        self.buffers = {'stdout': bytearray(), 'stderr': bytearray()}
+        self.condition = threading.Condition()
+        self.workers = []
+        for name, pipe in [('stdout', process.stdout), ('stderr', process.stderr)]:
+            worker = threading.Thread(target=self._drain, args=(name, pipe), daemon=True)
+            worker.start()
+            self.workers.append(worker)
+
+    def _drain(self, name, pipe):
+        try:
+            while True:
+                data = os.read(pipe.fileno(), 4096)
+                if not data:
+                    break
+                with self.condition:
+                    assert len(self.buffers[name]) + len(data) <= self.LIMIT, name + ' exceeds capture bound'
+                    self.buffers[name] += data
+                    self.condition.notify_all()
+        finally:
+            pipe.close()
+            with self.condition:
+                self.condition.notify_all()
+
+    def wait_for(self, name, predicate, deadline):
+        with self.condition:
+            while not predicate(bytes(self.buffers[name])):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return False
+                self.condition.wait(min(remaining, 0.05))
+        return True
+
+    def finish(self):
+        for worker in self.workers:
+            worker.join(timeout=10)
+        assert not any(worker.is_alive() for worker in self.workers), 'output readers did not reach EOF'
+        return bytes(self.buffers['stdout']), bytes(self.buffers['stderr'])
+
+
+def tree_snapshot(root):
+    result = {}
+    for path in sorted(root.rglob('*')):
+        rel = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            result[rel] = {'kind': 'symlink'}
+        elif path.is_dir():
+            result[rel] = {'kind': 'dir'}
+        else:
+            data = path.read_bytes()
+            result[rel] = {'kind': 'file', 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+    return result
+
+
+def comparable(snapshot):
+    """Drop the content of files that are random in every run."""
+    return {path: ({'kind': 'file'} if path in RANDOM_CONTENT and row['kind'] == 'file' else row)
+            for path, row in snapshot.items()}
+
+
+def settled_snapshot(root, deadline):
+    """Snapshot after two consecutive identical reads (startup writes done)."""
+    previous = None
+    while True:
+        current = tree_snapshot(root)
+        if current == previous or time.monotonic() > deadline:
+            return current
+        previous = current
+        time.sleep(0.05)
+
+
+def snapshot_delta(before, after):
+    before, after = comparable(before), comparable(after)
+    return {'removed': sorted(set(before) - set(after)), 'added': sorted(set(after) - set(before)),
+            'changed': sorted(path for path in set(before) & set(after) if before[path] != after[path])}
+
+
+def group_members(pgid):
+    out = subprocess.run(['ps', '-axo', 'pid=,pgid='], capture_output=True, text=True, check=True).stdout
+    return sorted(int(pid) for pid, group in (line.split() for line in out.splitlines() if line.strip())
+                  if int(group) == pgid)
+
+
+def normalise_process_text(text, home):
+    """Normalise only PIDs, ports, timestamps and temp paths."""
+    text = text.replace(str(home), '<HOME>')
+    text = re.sub(r'\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}', '<TIMESTAMP>', text)
+    text = re.sub(r'(127\.0\.0\.1|\[::1\]):\d+', r'\1:<PORT>', text)
+    return re.sub(r'\bpid[= ]\d+', 'pid=<PID>', text)
+
+
+def free_loopback_port():
+    with socket.socket() as selection:
+        selection.bind(('127.0.0.1', 0))
+        return selection.getsockname()[1]
+
+
+def http_initialize(port, token):
+    body = STDIO_INITIALIZE.strip()
+    request = (f'POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n'
+               f'Authorization: Bearer {token}\r\nX-Symaira-Agent: fixture\r\n'
+               # Go warns on stderr for an Origin-less /mcp request; that warning is a request-handling
+               # difference outside this slice, so the fixture sends an allowed loopback Origin.
+               f'Origin: http://127.0.0.1:{port}\r\n'
+               'Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\n'
+               f'Content-Length: {len(body)}\r\n\r\n').encode() + body
+    received = bytearray()
+    with socket.create_connection(('127.0.0.1', port), timeout=15) as connection:
+        connection.sendall(request)
+        while True:
+            chunk = connection.recv(65536)
+            if not chunk:
+                break
+            received += chunk
+    head, _, payload = bytes(received).partition(b'\r\n\r\n')
+    assert head.startswith(b'HTTP/1.1 200 '), 'initialize must complete before the signal'
+    assert b'"protocolVersion"' in payload, 'initialize must return a result'
+    return head.split(b'\r\n')[0].decode()
+
+
+def stop_group(process):
+    """Kill only the process group this harness started."""
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def run_signal_case(binary, home, env, mode, state, sig_name, sig, port=None, token=None):
+    assert mode in ('stdio', 'http') and state in SIGNAL_STATES and sig in dict(SIGNALS).values()
+    vault = home / 'vault'
+    if state == 'idle-stale-runtime':
+        for name, data in STALE_RUNTIME.items():
+            (vault / name).write_bytes(data)
+    if mode == 'stdio':
+        args = [binary, '--quiet', 'mcp', '--stdio', '--agent', 'fixture']
+    else:
+        args = [binary, '--quiet', 'mcp', '--bind', '127.0.0.1', '--port', str(port)]
+    process = subprocess.Popen([str(a) for a in args], cwd=home, env=env, stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    capture = PipeCapture(process)
+    row = {'mode': mode, 'state': state, 'signal': sig_name}
+    deadline = time.monotonic() + 30
+    try:
+        if mode == 'http':
+            # The cleartext-bind confirmation is part of the Go CLI contract.
+            process.stdin.write(b'y\n')
+            process.stdin.close()
+            process.stdin = None
+            assert capture.wait_for('stderr', lambda data: HTTP_BINDING_MARKER in data, deadline), 'server never announced its listener'
+            while True:
+                assert process.poll() is None, 'server exited before serving'
+                try:
+                    socket.create_connection(('127.0.0.1', port), timeout=.2).close()
+                    break
+                except OSError:
+                    assert time.monotonic() < deadline, 'server never listened'
+                    time.sleep(.02)
+        else:
+            # server.New creates the agent audit log after the signal subscription exists.
+            while not (vault / 'audit-fixture.log').exists():
+                assert process.poll() is None, 'stdio server exited before serving'
+                assert time.monotonic() < deadline, 'stdio server never became ready'
+                time.sleep(.02)
+        if state == 'after-init':
+            if mode == 'stdio':
+                process.stdin.write(STDIO_INITIALIZE)
+                process.stdin.flush()
+                assert capture.wait_for('stdout', lambda data: data.endswith(b'\n'), deadline), 'initialize response missing'
+                row['initialize'] = 'stdio-response'
+            else:
+                row['initialize'] = http_initialize(port, token)
+        ready = settled_snapshot(home, time.monotonic() + 5)
+        started = time.monotonic()
+        os.kill(process.pid, sig)
+        try:
+            process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            raise AssertionError(f'{mode}/{state}/{sig_name}: process ignored the signal for 15 s')
+        row['elapsed_seconds'] = time.monotonic() - started
+    finally:
+        if process.poll() is None:
+            stop_group(process)
+            process.wait(timeout=15)
+        # A surviving descendant keeps the output pipes open: look for it, and
+        # reap only the group this harness started, before waiting for EOF.
+        row['orphans'] = group_members(process.pid)
+        stop_group(process)
+        stdout, stderr = capture.finish()
+        if process.stdin:
+            process.stdin.close()
+    assert not row['orphans'], (mode, state, sig_name, 'orphaned process group members', row['orphans'])
+    if mode == 'http':
+        try:
+            socket.create_connection(('127.0.0.1', port), timeout=.3).close()
+            row['listener_closed'] = False
+        except OSError:
+            row['listener_closed'] = True
+        assert row['listener_closed'], 'listener still accepting after exit'
+    final = tree_snapshot(home)
+    text = stderr.decode('utf-8')
+    row.update(exit_code=process.returncode, stdout=stdout.decode('utf-8'),
+               stderr=normalise_process_text(text, home), delta=snapshot_delta(ready, final),
+               final=comparable(final), final_raw=final, ready_files=sorted(ready))
+    return row
+
+
+def candidate_paths():
+    return sorted(p for p in checked(['git','ls-files','--cached','--others','--exclude-standard']).decode().splitlines()
+                  if p.startswith(('crates/','third_party/','testdata/'))
+                  or p in {'Cargo.toml','Cargo.lock','.gitattributes','scripts/rust-port/mcp_process_contract.py',
+                           'scripts/rust-port/mcp_process_seed.go.txt','scripts/rust-port/mcp_oracle.py',
+                           '.github/workflows/rust-mcp-process.yml'})
+
+
+PROCESS_CONTRACT = 'mcp-process'
+def check_profile_row(implementation, name, row):
+    """Value-permission and credential controls on one implementation's profile row (unchanged assertions)."""
+    if name.endswith('-real-child'):
+        expected_marker = {'received_expected_secret': True} if name == 'tier-admin-real-child' else None
+        assert all(marker == expected_marker for marker in row['child_markers'].values()), (implementation, name, 'actual executor control')
+    allowed_value = name in {'tier-admin', 'admin-value-visible', 'readonly-capability-overrides',
+                             'admin-command-disabled', 'tier-read-only-real-child',
+                             'tier-standard-real-child', 'tier-admin-real-child'}
+    if implementation == 'go':
+        allowed_value |= name in {'legacy', 'admin-tools-health-only', 'admin-tools-self-only', 'admin-api-explicit'}
+    value_frame = next(frame for frame in row['frames'] if frame['id'] == 8)
+    assert all((c in json.dumps(value_frame)) == allowed_value for c in CANARIES), (implementation, name, 'value permission control')
+    for frame in row['frames']:
+        if frame['id'] not in [8, 18]:
+            assert not any(c in json.dumps(frame) for c in CANARIES), (implementation, name, 'credential outside authorized value frame')
+    fetch_frame = next(frame for frame in row['frames'] if frame['id'] == 18)
+    assert all((c in json.dumps(fetch_frame)) == (allowed_value and name != 'legacy')
+               for c in CANARIES), (implementation, name, 'fetch value permission control')
+    unicode_frames = [frame for frame in row['frames'] if UNICODE_FIXTURE in json.dumps(frame, ensure_ascii=False)]
+    expected_unicode_frames = [value_frame, fetch_frame] if name == 'admin-value-visible' else []
+    assert unicode_frames == expected_unicode_frames, (implementation, name, 'Unicode encrypted-store permission control')
+    assert UNICODE_FIXTURE not in row['stderr_raw'], (implementation, name, 'Unicode value in stderr')
+
+
+def observe_hostile(binary, base, seed_vault, name, data, implementation):
+    home = base / ('hostile-' + name + '-' + implementation)
+    home.mkdir()
+    shutil.copytree(seed_vault, home / 'vault')
+    result = run([binary, '--quiet', 'mcp', '--stdio', '--agent', 'fixture'], home, isolated(home), data)
+    retained = {'case': name, 'exit': result.returncode, 'input_bytes': len(data), 'input_sha256': hashlib.sha256(data).hexdigest(),
+                'stdout_raw': result.stdout.decode('utf-8', errors='replace'),
+                'stderr_raw': result.stderr.decode('utf-8', errors='replace')}
+    raw, stderr, frames = protocol_bytes(result, home, name, implementation, 'fixture')
+    assert result.returncode == 0 and not any(c in raw for c in CANARIES)
+    retained.update(stdout_raw=raw, stderr_raw=stderr, frames=frames, stdout_is_only_protocol=True)
+    return retained
+
+
+def compare_profiles(receipt):
+    for left, right in zip(receipt['go'], receipt['rust'], strict=True):
+        go_names = next(frame for frame in left['frames'] if frame['id'] == 6)['result']['content'][0]['text']['json_text']
+        for a, b in zip(left['frames'], right['frames'], strict=True):
+            if a != b:
+                difference = {'case': left['case'], 'id': a.get('id'), 'go': a, 'rust': b}
+                declared = declared_profile_difference(dict(profiles())[left['case']], a, b, go_names)
+                if declared:
+                    receipt['declared_differences'].append(dict(difference, decision=declared))
+                else:
+                    receipt['differences'].append(difference)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    add_replay_arguments(parser)
+    parser.add_argument('--allow-dirty-for-development',action='store_true')
+    parser.add_argument('--reference', choices=['historical', CONTRACT], required=True)
+    args = parser.parse_args()
+    reference = ORACLE if args.reference=='historical' else ORDERED
+    document = load_go_observations(PROCESS_CONTRACT, dict(reference=args.reference), oracle=reference)
+    recorded = document['data']
+    rust = args.rust.resolve()
+    clean = not checked(['git','status','--porcelain=v1']).strip()
+    assert clean or args.allow_dirty_for_development
+    paths = candidate_paths()
+    receipt = {'passed':False,'candidate_commit':checked(['git','rev-parse','HEAD']).decode().strip(),
+        'candidate_worktree_clean':clean,'native_os':platform.system(),'architecture':platform.machine(),
+        'candidate_source_files':paths,'candidate_source_digest':inventory(paths,ROOT),
+        'rust_binary_sha256':hashlib.sha256(rust.read_bytes()).hexdigest(), 'oracle_commit':reference,
+        'reference_contract':args.reference, 'historical_oracle_commit':ORACLE,
+        'driver_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'profiles':dict(profiles()),
+        'loaded_go_profiles':recorded['loaded_go_profiles'],'fixture_snapshots':recorded['fixture_snapshots'],'declared_differences':[],
+        'normalizations':['JSON object key order and nested JSON text','actual fixture HOME prefix',
+                          'paired 16-hex random security data IDs with unchanged label/content',
+                          'validated actual nonnegative command duration_ms, raw values retained',
+                          'working-copy config.yaml carries the documented gate-off security block (ADR 0040 row 1); '
+                          'the recorded seed and its fixture snapshot are unchanged'],
+        'fixture_kdf':{'algorithm':'argon2id','memory_kib':19456,'iterations':2,'lanes':1}, 'requests':messages(Path('__HOME__')),
+        'go':recorded['go'],'rust':[],'go_hostile':recorded['go_hostile'],'rust_hostile':[],'differences':[],
+        'compiler':recorded['compiler'],'go_observations':provenance(document),**recorded['info']}
+    try:
+        with tempfile.TemporaryDirectory(prefix='symvault-mcp-process-') as raw:
+            base = Path(raw)
+            for (name,profile),go_row in zip(profiles(),receipt['go'],strict=True):
+                assert go_row['case'] == name
+                agent = recorded['seeds'][name]['loaded']['Name']
+                seed_home = base/(name+'-seed')
+                unpack_tree(recorded['seeds'][name]['vault'], seed_home/'vault')
+                snapshot = vault_snapshot(seed_home/'vault')
+                assert snapshot == receipt['fixture_snapshots'][name], 'recorded seed vault bytes changed'
+                home = base/(name+'-rust')
+                home.mkdir()
+                shutil.copytree(seed_home/'vault',home/'vault')
+                assert vault_snapshot(home/'vault')==snapshot, 'actual Go/Rust encrypted input equality'
+                use_running_interpreter(home/'vault', name)
+                project_gate_off(home/'vault')
+                if name == 'legacy':
+                    # One probe is enough: every working copy gets the same block (ADR 0040 row 1). It runs on a
+                    # throwaway copy so the observation home keeps only what the server itself wrote.
+                    probe = base/'gateoff-probe'
+                    probe.mkdir()
+                    shutil.copytree(home/'vault', probe/'vault')
+                    assert_gate_off(rust, probe, isolated(probe))
+                row = observe(rust,home,name,agent,'rust',receipt['rust'])
+                check_profile_row('go',name,go_row)
+                check_profile_row('rust',name,row)
+            compare_profiles(receipt)
+            for (name,data),go_row in zip(hostile_inputs(),receipt['go_hostile'],strict=True):
+                assert go_row['case'] == name and go_row['input_sha256'] == hashlib.sha256(data).hexdigest()
+                receipt['rust_hostile'].append(observe_hostile(rust,base,seed_home/'vault',name,data,'rust'))
+                ordinary = next((row['frames'][0] for row in receipt['go_hostile'] if row['case']=='crlf'),None)
+                receipt['declared_differences'] += compare_hostile(name,go_row,receipt['rust_hostile'][-1],ordinary)
+            assert not receipt['differences'], 'actual MCP/profile differences retained in receipt'
+            assert candidate_paths()==paths and inventory(paths,ROOT)==receipt['candidate_source_digest'], 'candidate changed during native observation'
+            assert checked(['git','rev-parse','HEAD']).decode().strip()==receipt['candidate_commit']
+            receipt['passed'] = True
+    finally:
+        args.receipt.write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+        receipt['candidate_worktree_clean_at_end'] = not checked(
+            ['git','status','--porcelain=v1','--untracked-files=normal']).strip()
+        if not receipt['candidate_worktree_clean_at_end'] and not args.allow_dirty_for_development:
+            receipt['passed'] = False
+        args.receipt.write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+        assert receipt['candidate_worktree_clean_at_end'] or args.allow_dirty_for_development
+    print(f"PASS: {len(receipt['go'])} actual Go/Rust native MCP profiles and {len(receipt['go_hostile'])} hostile stdio cases on {platform.system()} (Go side replayed from {receipt['go_observations']['path']})")
+
+
+if __name__=='__main__':
+    main()

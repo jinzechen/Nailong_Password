@@ -1,0 +1,56 @@
+[package]
+name = "symvault-core"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+# Integration-test seam: two processes (the serving CLI and
+# `mcp oauth approve`) sharing one synthetic `K_gate` through
+# `SYMVAULT_TEST_GATE_KEY` (design §5.12.3; ADR 0049 row 21).
+#
+# Never enabled in a release build: `src/lib.rs` carries the `compile_error!`
+# for `not(debug_assertions)`, and no default build of this crate, the CLI, the
+# MCP server or the FFI library compiles the environment read at all, so a
+# release artifact cannot honour the override (review S19-C2).
+test-gate-key = []
+# Capability to seal the HK3 cutover gate state. Enabled only by symvault-hk
+# (production) and by test builds of the shipped crates; never by a library
+# consumer (HK4 I5).
+cutover = []
+
+[dependencies]
+base64 = "=0.23.1"
+aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "alloc", "zeroize"] }
+thiserror = "=2.0.21"
+getrandom = "=0.4.4"
+hmac = "=0.13.0"
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng = "=0.10.0"
+symvault-gojson = { path = "../symvault-gojson", version = "=0.0.0" }
+yaml-edit = { version = "0.3.5", default-features = false }
+symaira-core-version.workspace = true
+sha1 = "=0.11.0"
+sha2 = "=0.11.3"
+subtle = "=2.6.1"
+regex = "=1.13.2"
+unicode_categories = "=0.1.1"
+# NFKC folding for the reserved `_config/` comparison (review S9/S10 I4): a
+# compatibility spelling of the prefix must not reach the reserved namespace on
+# a case-insensitive filesystem. Already in the lock via `url`/`idna`.
+unicode-normalization = "=0.1.22"
+zeroize = { version = "=1.9.2", features = ["alloc"] }
+
+[dev-dependencies]
+# 1.0.126+ copies the workspace `[profile]` tables through `serde_json::Value`;
+# with the `arbitrary_precision` feature CoreKit enables, the synthesized
+# manifest is invalid TOML. See the Dependabot ignore in .github/dependabot.yml.
+trybuild = "=1.0.116"
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true
