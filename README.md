@@ -16,9 +16,9 @@
 6. **备份恢复先快照**：`restore` 默认先做 pre-restore 快照再覆盖（`--no-snapshot` 可关），交互确认（`--yes` 跳过）；`backup` 目标已存在时拒绝覆盖（`--force` 才覆写）；`--include-secrets` 等危险开关不再隐藏。
 
 
-## 安卓版（v0.1.0）
+## 安卓版（v0.2.0）
 
-原生 Kotlin 安卓 App（`android/`，包名 `io.github.jinzechen.nailongpassword`）：本地加密保险库，主密码 PBKDF2-HMAC-SHA256（210k 次）派生 AES-256-GCM 密钥，条目增删改查、搜索、复制密码（30 秒自动清剪贴板）、生成强密码。**无 INTERNET 权限，数据只存手机本地，绝不联网上传。** APK 见 Releases。
+原生 Kotlin 安卓 App（`android/`，包名 `io.github.jinzechen.nailongpassword`）：本地加密保险库，主密码 PBKDF2-HMAC-SHA256（210k 次）派生 AES-256-GCM 密钥。分类/收藏、详情页、实时搜索、TOTP 动态码、密码强度+安全检查、生成器选项（长度/字符集）、指纹/面容解锁、自动锁定设置、改主密码、加密备份导出/恢复、**本地导入 Chrome/Firefox/Apple CSV 与 Bitwarden JSON**（手机选文件、预览确认、去重、提示删明文，文件不离开手机）。**无 INTERNET 权限，数据只存手机本地。** APK 见 Releases。与原版功能对照见 [`功能对照表.md`](功能对照表.md)。MCP 一键入口：`connector/nailong-mcp.sh`。
 
 安装（Linux，钉版两步）：
 

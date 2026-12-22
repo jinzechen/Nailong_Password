@@ -4,7 +4,7 @@
   (Symaira Vault v0.29.0 fork, Rust) for agent use. The agent never
   receives plaintext secret values through this connector.
 - Wrapper (the only supported entry point):
-  `connector/nailong-mcp-wrapper.py -- symvault mcp --stdio --vault <vault-dir>`
+  `nailong-mcp.sh`（推荐）或 `nailong-mcp-wrapper.py -- symvault mcp --stdio --agent cli --vault <vault-dir>`
   It forwards an allow-list of metadata/intake tools only
   (`health`, `get_auth_status`, `symaira_whoami`, `list_entries`,
   `find_entries`, `get_entry`, `get_entry_metadata`, `symaira_audit_self`,
@@ -33,3 +33,10 @@
   vault itself unless double-opened (`expose_value_tools: true` and
   `security.value_approval: required`), and then return one field per
   approval. The connector still refuses them.
+
+- **一键入口（v0.2 修复）**: `nailong-mcp.sh`（本目录）。v0.1 文档命令缺 `--agent`
+  且本机没建库没解锁，所以调不了；现在脚本自动找二进制、默认 `--agent cli`、
+  默认库 `~/.symvault`，没建库时打印用户亲手建库/解锁的命令。实测（假库）：
+  initialize/tools/list/health/list_entries 正常，`get_entry_value` 恒拒
+  `reveal_refused_by_connector`。真库需用户亲手 `symvault init` 设主密码并
+  `symvault unlock`，主密码不经聊天。
