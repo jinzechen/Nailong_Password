@@ -729,10 +729,10 @@ class MainActivity : Activity() {
         box.addView(sw); col.addView(box); gap(col)
         val authBox = cardBox()
         val authSw = Switch(this).apply {
-            text = "长期授权给奶龙（固定 Token，常开通道）"; textSize = 16f; setTextColor(txt)
+            text = "长期授权给 Muse（固定 Token，常开通道）"; textSize = 16f; setTextColor(txt)
             isChecked = prefs.getBoolean("mcp_auth", false); minHeight = dp(52)
             setOnCheckedChangeListener { _, on ->
-                if (on) { if (startMcpAuthorized()) toast("已授权奶龙调用 MCP") else { toast("启动失败"); isChecked = false } }
+                if (on) { if (startMcpAuthorized()) toast("已授权 Muse 调用 MCP") else { toast("启动失败"); isChecked = false } }
                 else { stopMcpAuthorized(); toast("授权已关闭") }
                 showMcp(fromMain)
             }

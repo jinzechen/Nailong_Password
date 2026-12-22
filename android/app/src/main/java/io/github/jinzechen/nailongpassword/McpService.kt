@@ -15,7 +15,7 @@ import org.json.JSONObject
 import java.io.File
 import java.security.SecureRandom
 
-// 授权常开通道：用户在 MCP 页亲手开「授权奶龙调用」后，前台服务常驻拉起 MCP，
+// 授权常开通道：用户在 MCP 页亲手开「授权 Muse 调用」后，前台服务常驻拉起 MCP，
 // 关 App / 锁库 / 开机后仍可调用（只给元数据，取密码明文恒拒）。关授权才停。
 // token+端口读 App 私有目录 mcp-auth.json（授权开时由 MainActivity 写入，关授权即删）。
 class McpService : Service() {
