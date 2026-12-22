@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (Nailong Password Android v0.2.1)
+- Android app now ships an on-device MCP server (Settings → MCP): off by
+  default, user-started, binds 127.0.0.1 only, random per-start token auth,
+  metadata-only tools (health/list_entries/search_metadata/generate_password),
+  reveal always refused. Stops on vault lock/app close. See docs/android-mcp.md.
+
 ## [v0.29.0] - 2026-12-14
 
 ### Added

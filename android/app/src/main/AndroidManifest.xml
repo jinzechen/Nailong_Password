@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.jinzechen.nailongpassword"
-    android:versionCode="2"
-    android:versionName="0.2.0">
+    android:versionCode="3"
+    android:versionName="0.2.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
-    <!-- 无 INTERNET 权限：密码只存手机本地，绝不联网 -->
+    <!-- INTERNET 仅用于 MCP 本地服务开 127.0.0.1 socket（默认关、用户亲手开、token 鉴权、只给元数据）；密码只存手机本地，不外发 -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="奶龙密码"
         android:icon="@mipmap/ic_launcher"

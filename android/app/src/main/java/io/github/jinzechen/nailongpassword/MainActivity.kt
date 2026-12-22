@@ -41,9 +41,10 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-// Nailong Password 安卓版 v0.2.0
+// Nailong Password 安卓版 v0.2.1
 // 本地加密保险库：主密码 PBKDF2-HMAC-SHA256(210k) 派生 AES-256-GCM，整库加密存 filesDir。
-// 无 INTERNET 权限。导入/导出只走系统文件选择器在本机处理，明文文件不离开手机。
+// MCP 服务默认关、只绑 127.0.0.1 本机端口（需 INTERNET 权限开本地 socket），token 鉴权，只给元数据。
+// 导入/导出只走系统文件选择器在本机处理，明文文件不离开手机。
 // 苹果设计真读：apple-design SKILL + HIG layout/lists-and-tables/searching/text-fields/settings 原文。
 // 用了：layout 重要内容靠上+分组容器+渐进披露；lists 列表只放标题摘要、详情页展开；
 // searching 搜索框置顶单入口+范围明确；text-fields 安全字段隐藏+合适键盘+提示；settings 少而常用、任务选项就地改。
@@ -64,6 +65,7 @@ class MainActivity : Activity() {
     private var sortMode = "标题"
     private var picking = false
     private var stoppedAt = 0L
+    private var mcp: McpServer? = null
     private val cats = listOf("登录", "银行卡", "证件", "安全备注", "其他")
 
     private val bg = Color.parseColor("#1C1C1E"); private val card = Color.parseColor("#2C2C2E")
@@ -94,7 +96,8 @@ class MainActivity : Activity() {
             System.currentTimeMillis() - stoppedAt > m * 60000L) lockNow()
         picking = false
     }
-    private fun lockNow() { key = null; entries.clear(); searchText = ""; showLock() }
+    private fun lockNow() { mcp?.stop(); key = null; entries.clear(); searchText = ""; showLock() }
+    override fun onDestroy() { mcp?.stop(); super.onDestroy() }
 
     // ---------- UI helpers ----------
     private fun title(t: String, s: Float = 28f) = TextView(this).apply {
@@ -610,11 +613,68 @@ class MainActivity : Activity() {
         col.addView(body("备份文件本身是加密的（主密码才能打开），可存到电脑或网盘。恢复会覆盖当前保险库。", sub, 13f)); gap(col, 8)
         col.addView(rowOf(btn("导出加密备份") { createFile() }, btn("恢复加密备份") { pickFile(43) })); gap(col, 20)
 
+        col.addView(label("MCP（给 Muse 调用，只读元数据）")); gap(col, 8)
+        col.addView(body("默认关闭。亲手打开后在本机端口提供 MCP 服务，token 鉴权，只给标题/分类/更新时间，绝不返回密码明文。锁库自动停。", sub, 13f)); gap(col, 8)
+        col.addView(btn(if (mcp?.running == true) "MCP 运行中 · 查看" else "打开 MCP 页") { showMcp() }); gap(col, 20)
+
         col.addView(label("安全检查")); gap(col, 8)
         col.addView(btn("检查弱密码 / 重复密码") { showAudit() }); gap(col, 20)
 
-        col.addView(body("奶龙密码 v0.2.0 · 无联网权限 · 数据只存本机", sub, 13f)); gap(col)
+        col.addView(body("奶龙密码 v0.2.1 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
         col.addView(rowOf(btn("锁定保险库") { lockNow() }, btn("返回列表", true) { showList() }))
+    }
+
+    // ---------- MCP 页 ----------
+    // 苹果设计真读 settings.md + layout.md：设置少而常用、默认给最佳体验（默认关）、
+    // 任务选项就地改（开关/地址/token 同页）；layout 重要内容靠上、分组容器、渐进披露。
+    private fun showMcp() {
+        val col = page()
+        col.addView(title("MCP", 28f)); gap(col, 6)
+        col.addView(body("给 Muse 调用的本地服务。只给元数据（标题/分类/更新时间），取密码明文恒拒。", sub, 13f)); gap(col, 18)
+        val running = mcp?.running == true
+        val box = cardBox()
+        val sw = Switch(this).apply {
+            text = if (running) "MCP 服务运行中" else "MCP 服务已关闭"
+            textSize = 16f; setTextColor(txt); isChecked = running; minHeight = dp(52)
+            setOnCheckedChangeListener { _, on ->
+                if (on) {
+                    if (key == null) { toast("先解锁保险库"); isChecked = false; return@setOnCheckedChangeListener }
+                    val srv = McpServer(
+                        { entries.map { McpEntryMeta(it.title, it.cat, it.updated, it.fav) } },
+                        { len -> genPass(len, true, true, true, true) })
+                    if (srv.start()) { mcp = srv; toast("MCP 已启动") } else toast("端口被占，启动失败")
+                } else { mcp?.stop(); toast("MCP 已关闭") }
+                showMcp()
+            }
+        }
+        box.addView(sw); col.addView(box); gap(col)
+        if (running) {
+            val srv = mcp!!
+            val info = cardBox()
+            info.addView(label("地址（只绑本机，外网连不进来）"))
+            info.addView(body("http://127.0.0.1:${srv.port}/mcp", txt, 16f)); gap(info, 10)
+            info.addView(label("Token（每次启动随机生成，关掉即失效）"))
+            info.addView(body(srv.token, gold, 15f)); gap(info, 10)
+            info.addView(rowOf(
+                btn("复制地址") { copyPlain("http://127.0.0.1:${srv.port}/mcp", "地址已复制") },
+                btn("复制 Token") { copyPlain(srv.token, "Token 已复制") }
+            )); gap(info, 10)
+            info.addView(body("已调用 ${srv.callCount.get()} 次 · 最近工具：${srv.lastTool}", sub, 13f))
+            col.addView(info); gap(col)
+            col.addView(btn("刷新调用次数") { showMcp() }); gap(col)
+        }
+        val tools = cardBox()
+        tools.addView(label("工具清单")); gap(tools, 8)
+        listOf(
+            "health — 健康与条目数",
+            "list_entries — 条目元数据（不含密码）",
+            "search_metadata — 按标题/分类搜元数据",
+            "generate_password — 生成强密码",
+            "get_entry_value — 恒拒，绝不返回密码明文"
+        ).forEach { tools.addView(body("· $it", sub, 14f)); gap(tools, 6) }
+        col.addView(tools); gap(col)
+        col.addView(body("Muse 调用方式：经 root 桥把手机 127.0.0.1:${mcp?.port ?: 18765} 转发出来，带上面的 Token 发 JSON-RPC。锁库或关 App 自动停，调用时请保持解锁。", sub, 13f)); gap(col, 18)
+        col.addView(btn("返回设置", true) { showSettings() })
     }
     private fun showChangeMaster() {
         val col = page(); col.addView(title("修改主密码", 28f)); gap(col, 18)
