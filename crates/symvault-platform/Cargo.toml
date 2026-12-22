@@ -45,7 +45,7 @@ objc2 = "=0.6.5"
 block2 = "=0.6.2"
 
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "=1.1.6", features = ["fs", "process", "termios"] }
+rustix = { version = "=1.1.7", features = ["fs", "process", "termios"] }
 signal-hook = "=0.4.6"
 
 [dev-dependencies]
