@@ -644,7 +644,7 @@ class MainActivity : Activity() {
         col.addView(label("安全检查")); gap(col, 8)
         col.addView(btn("检查弱密码 / 重复密码") { showAudit() }); gap(col, 20)
 
-        col.addView(body("奶龙密码 v0.2.3 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
+        col.addView(body("奶龙密码 v0.2.5 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
         col.addView(rowOf(btn("锁定保险库") { lockNow() }, btn("返回列表", true) { showList() }))
     }
 
@@ -714,7 +714,8 @@ class MainActivity : Activity() {
         val box = cardBox()
         val sw = Switch(this).apply {
             text = if (running) "临时授权运行中（随机 Token）" else "临时授权（随机 Token，每次启动变）"
-            textSize = 16f; setTextColor(txt); isChecked = running; minHeight = dp(52)
+            textSize = 16f; setTextColor(txt); isChecked = running; minHeight = dp(52); gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL }
             setOnCheckedChangeListener { _, on ->
                 if (on) {
                     if (key == null) { toast("先解锁保险库"); isChecked = false; return@setOnCheckedChangeListener }
@@ -730,7 +731,8 @@ class MainActivity : Activity() {
         val authBox = cardBox()
         val authSw = Switch(this).apply {
             text = "长期授权给 Muse（固定 Token，常开通道）"; textSize = 16f; setTextColor(txt)
-            isChecked = prefs.getBoolean("mcp_auth", false); minHeight = dp(52)
+            isChecked = prefs.getBoolean("mcp_auth", false); minHeight = dp(52); gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL }
             setOnCheckedChangeListener { _, on ->
                 if (on) { if (startMcpAuthorized()) toast("已授权 Muse 调用 MCP") else { toast("启动失败"); isChecked = false } }
                 else { stopMcpAuthorized(); toast("授权已关闭") }
