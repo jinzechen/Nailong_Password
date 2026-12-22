@@ -25,7 +25,7 @@ if [ ! -f "$OUT/release.keystore" ]; then
     -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android \
     -dname "CN=Nailong Password, O=jinzechen" >/dev/null 2>&1
 fi
-APK="$OUT/nailong-password-0.2.1.apk"
+APK="$OUT/nailong-password-0.2.2.apk"
 "$JAVA" -jar "$BT/lib/apksigner.jar" sign --ks "$OUT/release.keystore" \
   --ks-pass pass:android --key-pass pass:android --out "$APK" "$OUT/aligned.apk"
 "$JAVA" -jar "$BT/lib/apksigner.jar" verify "$APK" && echo SIGN_OK

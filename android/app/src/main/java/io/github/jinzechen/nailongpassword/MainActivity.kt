@@ -41,7 +41,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-// Nailong Password 安卓版 v0.2.1
+// Nailong Password 安卓版 v0.2.2
 // 本地加密保险库：主密码 PBKDF2-HMAC-SHA256(210k) 派生 AES-256-GCM，整库加密存 filesDir。
 // MCP 服务默认关、只绑 127.0.0.1 本机端口（需 INTERNET 权限开本地 socket），token 鉴权，只给元数据。
 // 导入/导出只走系统文件选择器在本机处理，明文文件不离开手机。
@@ -370,7 +370,8 @@ class MainActivity : Activity() {
         col.addView(rowOf(
             btn("＋ 新增", true) { showEdit(null) },
             btn("导入") { pickFile(41) },
-            btn("生成器") { showGenerator(null) }
+            btn("生成器") { showGenerator(null) },
+            btn(if (mcp?.running == true) "MCP · 开" else "MCP") { showMcp(true) }
         )); gap(col)
         val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(listBox)
@@ -620,14 +621,14 @@ class MainActivity : Activity() {
         col.addView(label("安全检查")); gap(col, 8)
         col.addView(btn("检查弱密码 / 重复密码") { showAudit() }); gap(col, 20)
 
-        col.addView(body("奶龙密码 v0.2.1 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
+        col.addView(body("奶龙密码 v0.2.2 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
         col.addView(rowOf(btn("锁定保险库") { lockNow() }, btn("返回列表", true) { showList() }))
     }
 
     // ---------- MCP 页 ----------
     // 苹果设计真读 settings.md + layout.md：设置少而常用、默认给最佳体验（默认关）、
     // 任务选项就地改（开关/地址/token 同页）；layout 重要内容靠上、分组容器、渐进披露。
-    private fun showMcp() {
+    private fun showMcp(fromMain: Boolean = false) {
         val col = page()
         col.addView(title("MCP", 28f)); gap(col, 6)
         col.addView(body("给 Muse 调用的本地服务。只给元数据（标题/分类/更新时间），取密码明文恒拒。", sub, 13f)); gap(col, 18)
@@ -644,7 +645,7 @@ class MainActivity : Activity() {
                         { len -> genPass(len, true, true, true, true) })
                     if (srv.start()) { mcp = srv; toast("MCP 已启动") } else toast("端口被占，启动失败")
                 } else { mcp?.stop(); toast("MCP 已关闭") }
-                showMcp()
+                showMcp(fromMain)
             }
         }
         box.addView(sw); col.addView(box); gap(col)
@@ -661,7 +662,7 @@ class MainActivity : Activity() {
             )); gap(info, 10)
             info.addView(body("已调用 ${srv.callCount.get()} 次 · 最近工具：${srv.lastTool}", sub, 13f))
             col.addView(info); gap(col)
-            col.addView(btn("刷新调用次数") { showMcp() }); gap(col)
+            col.addView(btn("刷新调用次数") { showMcp(fromMain) }); gap(col)
         }
         val tools = cardBox()
         tools.addView(label("工具清单")); gap(tools, 8)
@@ -674,7 +675,7 @@ class MainActivity : Activity() {
         ).forEach { tools.addView(body("· $it", sub, 14f)); gap(tools, 6) }
         col.addView(tools); gap(col)
         col.addView(body("Muse 调用方式：经 root 桥把手机 127.0.0.1:${mcp?.port ?: 18765} 转发出来，带上面的 Token 发 JSON-RPC。锁库或关 App 自动停，调用时请保持解锁。", sub, 13f)); gap(col, 18)
-        col.addView(btn("返回设置", true) { showSettings() })
+        col.addView(btn(if (fromMain) "返回保险库" else "返回设置", true) { if (fromMain) showList() else showSettings() })
     }
     private fun showChangeMaster() {
         val col = page(); col.addView(title("修改主密码", 28f)); gap(col, 18)
