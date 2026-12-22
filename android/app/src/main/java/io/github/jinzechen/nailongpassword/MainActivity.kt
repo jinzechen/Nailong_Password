@@ -41,7 +41,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-// Nailong Password 安卓版 v0.2.2
+// Nailong Password 安卓版 v0.2.3
 // 本地加密保险库：主密码 PBKDF2-HMAC-SHA256(210k) 派生 AES-256-GCM，整库加密存 filesDir。
 // MCP 服务默认关、只绑 127.0.0.1 本机端口（需 INTERNET 权限开本地 socket），token 鉴权，只给元数据。
 // 导入/导出只走系统文件选择器在本机处理，明文文件不离开手机。
@@ -57,6 +57,7 @@ class MainActivity : Activity() {
     private var key: SecretKeySpec? = null
     private val vaultFile get() = File(filesDir, "vault.enc")
     private val bioFile get() = File(filesDir, "bio.json")
+    private val mcpAuthFile get() = File(filesDir, "mcp-auth.json")
     private val prefs get() = getSharedPreferences("settings", MODE_PRIVATE)
     private val rnd = SecureRandom()
     private lateinit var root: LinearLayout
@@ -66,6 +67,7 @@ class MainActivity : Activity() {
     private var picking = false
     private var stoppedAt = 0L
     private var mcp: McpServer? = null
+    private var mcpSelfTest = ""
     private val cats = listOf("登录", "银行卡", "证件", "安全备注", "其他")
 
     private val bg = Color.parseColor("#1C1C1E"); private val card = Color.parseColor("#2C2C2E")
@@ -80,7 +82,28 @@ class MainActivity : Activity() {
         super.onCreate(b)
         window.statusBarColor = bg; window.navigationBarColor = bg
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
-        setContentView(root); showLock()
+        setContentView(root); if (prefs.getBoolean("mcp_auth", false)) McpService.start(this); showLock(); handleAuthRequest(intent)
+    }
+    override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleAuthRequest(intent) }
+    // 其他软件添加本 MCP 时索取授权：弹窗显示请求方，用户选临时 / 长期 / 拒绝。
+    private fun handleAuthRequest(intent: Intent?) {
+        if (intent?.action != "io.github.jinzechen.nailongpassword.MCP_AUTH_REQUEST") return
+        val requester = intent.getStringExtra("requester")?.take(60)?.ifEmpty { "未知软件" } ?: "未知软件"
+        AlertDialog.Builder(this)
+            .setTitle("MCP 授权请求")
+            .setMessage("「$requester」请求添加奶龙密码 MCP（只读元数据，取密码明文恒拒）。\n\n临时授权：随机 Token，关掉即失效。\n长期授权：固定 Token，常开通道，关开关才停。")
+            .setPositiveButton("长期授权") { _, _ ->
+                prefs.edit().putLong("mcp_auth_hours", 0).apply()
+                if (startMcpAuthorized()) toast("已长期授权给 $requester") else toast("启动失败")
+            }
+            .setNeutralButton("临时授权") { _, _ ->
+                val srv = McpServer(
+                    { entries.map { McpEntryMeta(it.title, it.cat, it.updated, it.fav) } },
+                    { len -> genPass(len, true, true, true, true) })
+                if (srv.start()) { mcp = srv; toast("临时授权已开，Token 在 MCP 页") } else toast("启动失败")
+            }
+            .setNegativeButton("拒绝") { _, _ -> toast("已拒绝 $requester 的授权请求") }
+            .show()
     }
     override fun onStop() {
         super.onStop()
@@ -96,8 +119,8 @@ class MainActivity : Activity() {
             System.currentTimeMillis() - stoppedAt > m * 60000L) lockNow()
         picking = false
     }
-    private fun lockNow() { mcp?.stop(); key = null; entries.clear(); searchText = ""; showLock() }
-    override fun onDestroy() { mcp?.stop(); super.onDestroy() }
+    private fun lockNow() { if (!prefs.getBoolean("mcp_auth", false)) mcp?.stop(); key = null; entries.clear(); searchText = ""; showLock() }
+    override fun onDestroy() { if (!prefs.getBoolean("mcp_auth", false)) mcp?.stop(); super.onDestroy() }
 
     // ---------- UI helpers ----------
     private fun title(t: String, s: Float = 28f) = TextView(this).apply {
@@ -180,7 +203,7 @@ class MainActivity : Activity() {
         tmp.writeText(JSONObject().put("v", 2).put("salt", salt)
             .put("viv", b64(viv)).put("verifier", b64(vdata))
             .put("iv", b64(iv)).put("data", b64(data)).toString())
-        tmp.renameTo(vaultFile)
+        tmp.renameTo(vaultFile); writeMcpMeta()
     }
     private fun loadWithKey(k: SecretKeySpec): Boolean {
         return try {
@@ -193,7 +216,7 @@ class MainActivity : Activity() {
                     e.optString("t"), e.optString("u"), e.optString("p"), e.optString("url"), e.optString("n"),
                     e.optString("cat").ifEmpty { "登录" }, e.optBoolean("fav"), e.optString("totp"),
                     e.optLong("cr", System.currentTimeMillis()), e.optLong("up", System.currentTimeMillis()))) }
-            key = k; true
+            key = k; writeMcpMeta(); true
         } catch (e: Exception) { false }
     }
     private fun tryUnlock(pwd: CharArray): Boolean {
@@ -371,7 +394,7 @@ class MainActivity : Activity() {
             btn("＋ 新增", true) { showEdit(null) },
             btn("导入") { pickFile(41) },
             btn("生成器") { showGenerator(null) },
-            btn(if (mcp?.running == true) "MCP · 开" else "MCP") { showMcp(true) }
+            btn(if (mcp?.running == true || McpService.server?.running == true) "MCP · 开" else "MCP") { showMcp(true) }
         )); gap(col)
         val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(listBox)
@@ -621,21 +644,76 @@ class MainActivity : Activity() {
         col.addView(label("安全检查")); gap(col, 8)
         col.addView(btn("检查弱密码 / 重复密码") { showAudit() }); gap(col, 20)
 
-        col.addView(body("奶龙密码 v0.2.2 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
+        col.addView(body("奶龙密码 v0.2.3 · 数据只存本机 · MCP 默认关、只绑本机端口", sub, 13f)); gap(col)
         col.addView(rowOf(btn("锁定保险库") { lockNow() }, btn("返回列表", true) { showList() }))
     }
 
+
+    // ---------- MCP 授权（用户亲手开才生效，默认关）----------
+    // token 用 AndroidKeyStore 密钥加密持久化（重启不变、可重置）；
+    // 授权开时把 token+端口写入 App 私有目录授权文件，供本机 root 桥调用；关授权即删文件并停服务。
+    // 风险：拿到 root 的程序能读授权文件并调用 MCP，但工具只给元数据，取密码明文恒拒。
+    private fun mcpTokenKey(): javax.crypto.SecretKey {
+        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getEntry("nailong_mcp_token", null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+        val gen = javax.crypto.KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        gen.init(KeyGenParameterSpec.Builder("nailong_mcp_token",
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
+        return gen.generateKey()
+    }
+    private fun mcpToken(reset: Boolean = false): String {
+        if (!reset) prefs.getString("mcp_token_enc", null)?.let {
+            try {
+                val o = JSONObject(it)
+                val c = Cipher.getInstance("AES/GCM/NoPadding")
+                c.init(Cipher.DECRYPT_MODE, mcpTokenKey(), GCMParameterSpec(128, unb64(o.getString("iv"))))
+                return String(c.doFinal(unb64(o.getString("ct"))))
+            } catch (e: Exception) { }
+        }
+        val tok = ByteArray(16).also { rnd.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, mcpTokenKey())
+        val ct = c.doFinal(tok.toByteArray())
+        prefs.edit().putString("mcp_token_enc",
+            JSONObject().put("iv", b64(c.iv)).put("ct", b64(ct)).toString()).apply()
+        return tok
+    }
+    private fun writeMcpMeta() {
+        try {
+            val arr = JSONArray()
+            entries.forEach { arr.put(JSONObject().put("title", it.title).put("cat", it.cat)
+                .put("updated", it.updated).put("fav", it.fav)) }
+            File(filesDir, "mcp-meta.json").writeText(arr.toString())
+        } catch (e: Exception) {}
+    }
+    private fun startMcpAuthorized(reset: Boolean = false): Boolean {
+        McpService.stop(this); mcp?.stop(); mcp = null
+        writeMcpMeta()
+        mcpAuthFile.writeText(JSONObject().put("port", 18765).put("token", mcpToken(reset)).toString())
+        val hrs = prefs.getLong("mcp_auth_hours", 0L)
+        prefs.edit().putBoolean("mcp_auth", true)
+            .putLong("mcp_auth_expiry", if (hrs == 0L) 0L else System.currentTimeMillis() + hrs * 3600000L).apply()
+        McpService.start(this)
+        return true
+    }
+    private fun stopMcpAuthorized() {
+        prefs.edit().putBoolean("mcp_auth", false).apply()
+        try { mcpAuthFile.delete() } catch (e: Exception) {}
+        McpService.stop(this); mcp?.stop(); mcp = null
+    }
     // ---------- MCP 页 ----------
     // 苹果设计真读 settings.md + layout.md：设置少而常用、默认给最佳体验（默认关）、
     // 任务选项就地改（开关/地址/token 同页）；layout 重要内容靠上、分组容器、渐进披露。
     private fun showMcp(fromMain: Boolean = false) {
+        if (McpService.server != null) mcp = McpService.server
         val col = page()
         col.addView(title("MCP", 28f)); gap(col, 6)
         col.addView(body("给 Muse 调用的本地服务。只给元数据（标题/分类/更新时间），取密码明文恒拒。", sub, 13f)); gap(col, 18)
         val running = mcp?.running == true
         val box = cardBox()
         val sw = Switch(this).apply {
-            text = if (running) "MCP 服务运行中" else "MCP 服务已关闭"
+            text = if (running) "临时授权运行中（随机 Token）" else "临时授权（随机 Token，每次启动变）"
             textSize = 16f; setTextColor(txt); isChecked = running; minHeight = dp(52)
             setOnCheckedChangeListener { _, on ->
                 if (on) {
@@ -644,25 +722,75 @@ class MainActivity : Activity() {
                         { entries.map { McpEntryMeta(it.title, it.cat, it.updated, it.fav) } },
                         { len -> genPass(len, true, true, true, true) })
                     if (srv.start()) { mcp = srv; toast("MCP 已启动") } else toast("端口被占，启动失败")
-                } else { mcp?.stop(); toast("MCP 已关闭") }
+                } else { if (prefs.getBoolean("mcp_auth", false)) stopMcpAuthorized() else mcp?.stop(); toast("MCP 已关闭") }
                 showMcp(fromMain)
             }
         }
         box.addView(sw); col.addView(box); gap(col)
+        val authBox = cardBox()
+        val authSw = Switch(this).apply {
+            text = "长期授权给奶龙（固定 Token，常开通道）"; textSize = 16f; setTextColor(txt)
+            isChecked = prefs.getBoolean("mcp_auth", false); minHeight = dp(52)
+            setOnCheckedChangeListener { _, on ->
+                if (on) { if (startMcpAuthorized()) toast("已授权奶龙调用 MCP") else { toast("启动失败"); isChecked = false } }
+                else { stopMcpAuthorized(); toast("授权已关闭") }
+                showMcp(fromMain)
+            }
+        }
+        authBox.addView(authSw)
+        authBox.addView(body("授权时限（默认长期）：", sub, 13f)); gap(authBox, 6)
+        val expHours = prefs.getLong("mcp_auth_hours", 0L)
+        authBox.addView(rowOf(
+            chip("1小时", expHours == 1L) { prefs.edit().putLong("mcp_auth_hours", 1).apply(); if (prefs.getBoolean("mcp_auth", false)) startMcpAuthorized(); showMcp(fromMain) },
+            chip("1天", expHours == 24L) { prefs.edit().putLong("mcp_auth_hours", 24).apply(); if (prefs.getBoolean("mcp_auth", false)) startMcpAuthorized(); showMcp(fromMain) },
+            chip("7天", expHours == 168L) { prefs.edit().putLong("mcp_auth_hours", 168).apply(); if (prefs.getBoolean("mcp_auth", false)) startMcpAuthorized(); showMcp(fromMain) },
+            chip("长期", expHours == 0L) { prefs.edit().putLong("mcp_auth_hours", 0).apply(); if (prefs.getBoolean("mcp_auth", false)) startMcpAuthorized(); showMcp(fromMain) }
+        )); gap(authBox, 8)
+        val expAt = prefs.getLong("mcp_auth_expiry", 0L)
+        if (prefs.getBoolean("mcp_auth", false))
+            authBox.addView(body(if (expAt == 0L) "当前：长期授权，不过期，关开关才停。" else "当前：到期自动关闭。", sub, 13f))
+        authBox.addView(body("亲手开才生效。开后前台服务常驻，关 App/锁库/开机后仍可调用（只给元数据/健康）；token 加密存本机、重启不变，写入 App 私有目录授权文件供本机 root 桥调用，关授权即删。风险：拿到 root 的程序能读该文件调用 MCP，但只给元数据，取密码明文恒拒。", sub, 13f))
+        col.addView(authBox); gap(col)
         if (running) {
             val srv = mcp!!
             val info = cardBox()
             info.addView(label("地址（只绑本机，外网连不进来）"))
             info.addView(body("http://127.0.0.1:${srv.port}/mcp", txt, 16f)); gap(info, 10)
-            info.addView(label("Token（每次启动随机生成，关掉即失效）"))
-            info.addView(body(srv.token, gold, 15f)); gap(info, 10)
+            if (prefs.getBoolean("mcp_auth", false)) {
+                info.addView(label("长期 Token（固定，加密存本机，页面只显示尾号）"))
+                info.addView(body("…${srv.token.takeLast(3)}", gold, 18f)); gap(info, 10)
+            } else {
+                info.addView(label("临时 Token（每次启动随机生成，关掉即失效）"))
+                info.addView(body(srv.token, gold, 15f))
+                info.addView(body("Token 尾号：…${srv.token.takeLast(3)}", sub, 13f)); gap(info, 10)
+            }
             info.addView(rowOf(
                 btn("复制地址") { copyPlain("http://127.0.0.1:${srv.port}/mcp", "地址已复制") },
                 btn("复制 Token") { copyPlain(srv.token, "Token 已复制") }
             )); gap(info, 10)
             info.addView(body("已调用 ${srv.callCount.get()} 次 · 最近工具：${srv.lastTool}", sub, 13f))
             col.addView(info); gap(col)
-            col.addView(btn("刷新调用次数") { showMcp(fromMain) }); gap(col)
+            if (prefs.getBoolean("mcp_auth", false)) {
+                col.addView(btn("重置 Token（旧 token 立刻失效）") {
+                    if (startMcpAuthorized(reset = true)) toast("Token 已重置") else toast("重置失败")
+                    showMcp(fromMain)
+                }); gap(col)
+            }
+            col.addView(rowOf(
+                btn("自测调用") {
+                    val before = srv.callCount.get()
+                    val h = srv.dispatch("""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"health","arguments":{}}}""")
+                    val l = srv.dispatch("""{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_entries","arguments":{}}}""")
+                    val after = srv.callCount.get()
+                    mcpSelfTest = "自测：" + (if (h.contains("healthy")) "健康 ✓" else "健康 ✗") +
+                        " · 条目 ${entries.size} 条" +
+                        " · list_entries " + (if (l.contains("isError")) "返回 ✓" else "返回 ✗") +
+                        " · 调用次数 $before → $after" + (if (after > before) "（涨了 ✓）" else "（没涨 ✗）")
+                    showMcp(fromMain)
+                },
+                btn("刷新调用次数") { showMcp(fromMain) }
+            )); gap(col)
+            if (mcpSelfTest.isNotEmpty()) { col.addView(body(mcpSelfTest, green, 14f)); gap(col) }
         }
         val tools = cardBox()
         tools.addView(label("工具清单")); gap(tools, 8)

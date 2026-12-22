@@ -13,7 +13,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
-// 安卓端 MCP 服务（v0.2.2）：默认关，用户在设置里亲手开才启动。
+// 安卓端 MCP 服务（v0.2.3）：默认关，用户在设置里亲手开才启动。
 // 只绑 127.0.0.1 本机端口，随机 token 鉴权；工具只给元数据
 // （标题/分类/更新时间），get_entry_value / reveal 恒拒，绝不返回密码明文。
 // 锁库或关 App 自动停。本文件不依赖 Android API，可在 JVM 上用假数据实测。
@@ -31,9 +31,9 @@ class McpServer(
     private var socket: ServerSocket? = null
     private val rnd = SecureRandom()
 
-    fun start(preferredPort: Int = 18765): Boolean {
+    fun start(preferredPort: Int = 18765, fixedToken: String = ""): Boolean {
         if (running) return true
-        token = ByteArray(16).also { rnd.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        token = fixedToken.ifEmpty { ByteArray(16).also { rnd.nextBytes(it) }.joinToString("") { "%02x".format(it) } }
         for (p in preferredPort until preferredPort + 20) {
             try {
                 socket = ServerSocket(p, 8, InetAddress.getByName("127.0.0.1"))
@@ -100,7 +100,7 @@ class McpServer(
             """{"jsonrpc":"2.0","id":$id,"error":{"code":$code,"message":${q(msg)}}}"""
         return when (method) {
             "initialize" -> result(
-                """{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"nailong-password-android","version":"0.2.2"}}""")
+                """{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"nailong-password-android","version":"0.2.3"}}""")
             "notifications/initialized", "ping" -> result("{}")
             "tools/list" -> result("""{"tools":[$TOOLS]}""")
             "tools/call" -> {
@@ -116,7 +116,7 @@ class McpServer(
                          result: (String) -> String, error: (Int, String) -> String): String {
         fun text(t: String) = result("""{"content":[{"type":"text","text":${q(t)}}],"isError":false}""")
         return when (name) {
-            "health" -> text("""{"status":"healthy","server":"nailong-password-android","version":"0.2.2","entries":${metaProvider().size}}""")
+            "health" -> text("""{"status":"healthy","server":"nailong-password-android","version":"0.2.3","entries":${metaProvider().size}}""")
             "list_entries" -> text(metaJson(metaProvider()))
             "search_metadata" -> {
                 val query = (extractString(req, "query") ?: "").lowercase()
